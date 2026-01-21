@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+
+{% block title %}Sohbetlerim - SmartNotAI{% endblock %}
+
+{% block extra_head %}
+  <!-- Font Awesome for icons if needed -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+  <style>
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Vanta Container Styling */
+    #vanta-bg-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0; /* Behind all other page content */
+    }
+
+    /* Page Container - Relative for z-index stacking */
+    .chats-page-container {
+      position: relative;
+      z-index: 1; /* Ensure content is above Vanta */
+      padding: 2rem; /* Standard padding */
+      animation: fadeIn 0.7s ease-out;
+      min-height: calc(100vh - 120px); /* Adjust based on navbar/footer */
+      display: flex;
+      flex-direction: column; /* Align items vertically */
+      align-items: center; /* Center card horizontally */
+    }
+
+    /* Card Styling for the table */
+    .chats-card {
+      width: 100%;
+      max-width: 1100px; /* Max width for the card */
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      border: 1px solid transparent;
+      padding: 1.5rem; /* Reduced padding for a more compact feel */
+      animation: slideInUp 0.8s ease-out;
+      margin-top: 1rem; /* Space from top or previous elements */
+    }
+
+    [data-bs-theme="dark"] .chats-card {
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      background: rgba(30, 35, 70, 0.85); /* Darker, slightly more saturated */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(var(--bs-light-rgb), 0.1);
+    }
+
+    [data-bs-theme="light"] .chats-card {
+      background: rgba(240, 245, 255, 0.9); /* Lighter, cooler */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(var(--bs-dark-rgb), 0.08);
+    }
+    
+    .chats-card .card-header {
+      padding: 0.75rem 1rem; /* Reduced padding */
+      background-color: transparent; /* Ensure header is transparent for backdrop */
+    }
+
+    .chats-card .card-title {
+      font-size: 1.35rem; /* Slightly larger title */
+      font-weight: 700;
+      /* Applying gradient text similar to new_chat.html */
+      background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+      background-size: 250% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer-text-dynamic 4s linear infinite;
+      display: inline-block; /* Important for background-clip to work */
+    }
+    [data-bs-theme="dark"] .chats-card .card-title {
+      background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+      background-size: 250% auto; animation-name: shimmer-text-dynamic;
+    }
+    @keyframes shimmer-text-dynamic { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+    
+    .chats-card .btn-primary {
+        padding: 0.4rem 0.9rem; /* Smaller buttons */
+        font-size: 0.85rem;
+    }
+    .chats-card .btn-primary .icon-sm {
+        font-size: 0.9em; /* Adjust icon size within button */
+    }
+
+    /* Responsive adjustments for smaller screens (Page and Card specific, keep here) */
+    @media (max-width: 768px) {
+        .chats-page-container {
+            padding: 1rem;
+        }
+        .chats-card {
+            padding: 1rem;
+        }
+        .chats-card .card-title {
+            font-size: 1.1rem;
+        }
+        /* Table specific responsive styles are now in chat.css */
+    }
+
+    /* Enhanced Table Styling with Animated Headers */
+    #chatsTable thead th span {
+      background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer-text-dynamic 4s linear infinite;
+      display: inline-block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.4rem 0;
+      letter-spacing: 0.02em;
+    }
+
+    [data-bs-theme="dark"] #chatsTable thead th span {
+      background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+      background-size: 250% auto;
+    }
+
+    /* Table Background */
+    .datatables-basic.table {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    [data-bs-theme="dark"] .datatables-basic.table {
+      background: rgba(83, 94, 185, 0.25); /* Daha canlı mor-mavi tonu */
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    [data-bs-theme="light"] .datatables-basic.table {
+      background: rgba(211, 225, 255, 0.65); /* Açık mavi-mor tonu */
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Table Row Hover Effect */
+    .table-hover tbody tr:hover {
+      background-color: rgba(99, 102, 241, 0.15) !important;
+      transition: background-color 0.3s ease;
+    }
+    
+    [data-bs-theme="dark"] .table-hover tbody tr:hover {
+      background-color: rgba(138, 145, 245, 0.2) !important;
+    }
+
+    /* Custom Striping for Table */
+    .table-striped > tbody > tr:nth-of-type(odd) {
+      --bs-table-accent-bg: rgba(99, 102, 241, 0.08);
+    }
+
+    [data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) {
+      --bs-table-accent-bg: rgba(138, 145, 245, 0.1);
+    }
+
+    /* Chat ID Number Styling */
+    .chat-id-number {
+      font-weight: 600;
+      color: var(--bs-primary);
+    }
+
+    /* Improve Audio File Name Cell */
+    .audio-file-name-cell {
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Action Button Enhancement */
+    .action-btn {
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Make the datatable wrapper match the card style */
+    .dataTables_wrapper {
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0.5rem;
+    }
+
+    /* Table Header Row */
+    #chatsTable thead tr {
+      background: rgba(99, 102, 241, 0.12);
+      border-bottom: 2px solid rgba(99, 102, 241, 0.25);
+    }
+    
+    [data-bs-theme="dark"] #chatsTable thead tr {
+      background: rgba(138, 145, 245, 0.15);
+      border-bottom: 2px solid rgba(138, 145, 245, 0.3);
+    }
+
+    /* Improve Table Pagination */
+    .dataTables_paginate .paginate_button.current {
+      background: var(--bs-primary) !important;
+      border-color: var(--bs-primary) !important;
+      color: white !important;
+    }
+
+    .dataTables_paginate .paginate_button:not(.current):hover {
+      background: rgba(99, 102, 241, 0.1) !important;
+      border-color: rgba(99, 102, 241, 0.2) !important;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<!-- Vanta background container -->
+<div id="vanta-bg-container"></div>
+
+<div class="chats-page-container">
+  <div class="card chats-card"> <!-- Added chats-card class -->
+    <div class="card-datatable table-responsive pt-0">
+      <div id="DataTables_Table_0_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
+        <!-- Header Row with Title and Buttons -->
+        <div class="row card-header flex-column flex-md-row border-bottom mx-0 px-3">
+          <div class="d-md-flex justify-content-between align-items-center dt-layout-start col-md-auto me-auto mt-0">
+            <h5 class="card-title mb-0 text-md-start text-center pb-md-0 pb-6">Sohbetlerim</h5>
+          </div>
+          <div class="d-md-flex justify-content-between align-items-center dt-layout-end col-md-auto ms-auto mt-0">
+            <div class="dt-buttons btn-group flex-wrap mb-0">
+              <button class="btn create-new btn-primary" type="button">
+                <span>
+                  <span class="d-flex align-items-center gap-2">
+                    <i class="icon-base ti tabler-plus icon-sm"></i>
+                    <span class="d-none d-sm-inline-block">Yeni Sohbet</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Table Content -->
+        <div class="justify-content-between dt-layout-table">
+          <div class="d-md-flex justify-content-between align-items-center dt-layout-full table-responsive">
+            <table id="chatsTable" class="datatables-basic table dataTable dtr-column">
+              <thead>
+                <tr>
+                  <th><span>Sohbet ID</span></th>
+                  <th><span>Ses Dosyası Adı</span></th>
+                  <th><span>Konu</span></th>
+                  <th><span>Oluşturulma Tarihi</span></th>
+                  <th><span>Eylem</span></th>
+                </tr>
+              </thead>
+              <!-- Data will be populated by DataTables -->
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <!-- jQuery is already in base.html -->
+  <!-- DataTables JS is already in base.html -->
+  <script src="{{ url_for('static', filename='assets/vendor/libs/moment/moment.js') }}"></script>
+  <!-- tables-datatables-advanced.js might contain specific configurations, keeping it if necessary -->
+  <!-- <script src="{{ url_for('static', filename='assets/js/tables-datatables-advanced.js') }}"></script> -->
+
+  <script>
+    $(document).ready(function() {
+      const vantaContainer = document.getElementById('vanta-bg-container');
+      let vantaEffect = null;
+
+      function initVanta() {
+          if (vantaEffect) {
+              vantaEffect.destroy();
+          }
+          if (!vantaContainer || typeof VANTA === 'undefined' || typeof VANTA.FOG === 'undefined') {
+              console.warn("Vanta container veya VANTA.FOG bulunamadı. Sohbetler sayfası için başlatma atlanıyor.");
+              // Vanta başarısız olursa yedek arka plan
+              if(vantaContainer) vantaContainer.style.backgroundColor = (document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#1e1b4b' : '#f8f9fe');
+              return;
+          }
+
+          const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+          const vantaOptions = {
+              el: "#vanta-bg-container",
+              mouseControls: true,
+              touchControls: true,
+              gyroControls: false,
+              minHeight: 200.00,
+              minWidth: 200.00,
+              highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, 
+              midtoneColor:   isDarkMode ? 0x4338ca : 0xc7d2fe, 
+              lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, 
+              baseColor:      isDarkMode ? 0x1e1b4b : 0xf0f5ff, // Biraz ayarlanmış açık tema taban rengi daha iyi kontrast için
+              blurFactor: 0.45, 
+              speed: 2.2,      
+              zoom: 0.90,       
+              backgroundAlpha: 1 
+          };
+          try {
+              vantaEffect = VANTA.FOG(vantaOptions);
+              console.log("Vanta FOG sohbetler sayfası için tema ile başlatıldı:", isDarkMode ? 'dark' : 'light');
+          } catch (e) {
+              console.error("Vanta FOG sohbetler sayfası için başlatma başarısız oldu:", e);
+              if (vantaContainer) vantaContainer.style.backgroundColor = vantaOptions.baseColor; // Yedek
+          }
+      }
+      initVanta(); 
+
+      const themeObserver = new MutationObserver(mutations => {
+          mutations.forEach(mutation => {
+              if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') {
+                  console.log("Sohbetler sayfasında tema değişti, Vanta FOG yeniden başlatılıyor.");
+                  initVanta();
+              }
+          });
+      });
+      if (vantaContainer) { // Ensure container exists before observing
+        themeObserver.observe(document.documentElement, { attributes: true });
+      }
+
+      // Initialize DataTables with enhanced styling
+      $('#chatsTable').DataTable({
+        ajax: "{{ url_for('main.api_chats') }}",
+        order: [[ 3, 'desc' ]], // 'Oluşturulma Tarihi'ne göre sırala (4. sütun, indeks 3)
+        columns: [
+          { 
+            data: 'id',
+            title: 'Sohbet ID',
+            className: 'chat-id-cell',
+            render: function(data, type, row, meta) {
+                if (type === 'display') {
+                    const safeData = $('<div>').text(data).html();
+                    return `<span class="chat-id-number">${safeData}</span>`;
+                }
+                return data;
+            }
+          },
+          {
+            data: 'source_file_name', // audio_file_name'den değiştirildi
+            title: 'Kaynak Dosya Adı', // Başlık değiştirildi
+            className: 'audio-file-name-cell', // Sınıf adı kalabilir veya genelleştirilebilir
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data) {
+                    const safe = $('<div>').text(data).html();
+                    let displayData = safe;
+                    if (safe.length > 35) {
+                        const truncated = safe.slice(0, 35) + '...';
+                        displayData = `<span title="${safe}">${truncated}</span>`;
+                    }
+                    return displayData;
+                }
+                return data;
+            }
+          },
+          {
+            data: 'subject', 
+            title: 'Konu',
+            render: function(data, type, row) {
+                if (type === 'display' && data) {
+                    const safeData = $('<div>').text(data).html();
+                    return `<span class="fw-medium">${safeData}</span>`;
+                }
+                return data;
+            }
+          },
+          { 
+            data: 'created_at', 
+            title: 'Oluşturulma Tarihi',
+            render: function(data, type, row) {
+              if (type === 'display' || type === 'filter') {
+                return `<span class="text-muted">${moment(data).format('DD MMM YYYY, HH:mm')}</span>`;
+              }
+              return data;
+            }
+          },
+          {
+            data: 'chat_url', // Keep data source, but we'll use row.id for the href
+            title: 'Eylem',
+            orderable: false,
+            searchable: false,
+            className: 'text-center align-middle', 
+            render: function(_chatUrlFromServer, type, row) { // _chatUrlFromServer is row.chat_url, we use row.id
+              // Construct the URL assuming the endpoint is /chat/<id>
+              const chatViewUrl = `/chat/${row.id}`; 
+              return `<a href="${chatViewUrl}" class="btn btn-sm btn-outline-primary action-btn"><i class="fas fa-eye me-1"></i>Görüntüle</a>`;
+            }
+          }
+        ],
+        responsive: true,
+        drawCallback: function(settings) {
+          // Add table classes for styling
+          $(this.api().table().node()).addClass('table-hover table-striped');
+          
+          // Enhance table header appearance
+          $(this.api().table().header()).find('th').each(function() {
+            // Ensure spans around header text for animation
+            const text = $(this).text().trim();
+            if ($(this).find('span').length === 0 && text) {
+              $(this).html(`<span>${text}</span>`);
+            }
+          });
+        },
+        language: {
+          search: "",
+          searchPlaceholder: "Sohbetleri ara...",
+          lengthMenu: "_MENU_ kayıt göster"
+        },
+        initComplete: function(settings, json) {
+          // Arama girişi ve uzunluk seçimine stil ekle
+          $('.dataTables_filter input').addClass('form-control-sm');
+          $('.dataTables_length select').addClass('form-select-sm');
+          
+          // Tablo sarmalayıcısına yumuşak arka plan ekle
+          $('.dataTables_wrapper').addClass('table-wrapper-custom');
+        }
+      });
+
+      // Yeni Sohbet butonu tıklamasını işle
+      $('.create-new').on('click', function() {
+        window.location.href = "{{ url_for('main.new_chat') }}";
+      });
+    });
+  </script>
+{% endblock %}

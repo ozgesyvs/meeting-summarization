@@ -1,0 +1,813 @@
+<style>
+  .layout-menu {
+    /* Scoped Sidebar Variables */
+    --sidebar-bg-gradient-start: #3a0ca3; /* Was --primary-dark */
+    --sidebar-bg-gradient-end: #4361ee;   /* Was --primary-color */
+    
+    --sidebar-text-main: #f8f9fa;            /* Was --light-color */
+    --sidebar-text-link: rgba(255, 255, 255, 0.8);
+    --sidebar-text-link-hover: #ffffff;
+    --sidebar-text-header: rgba(255, 255, 255, 0.6);
+
+    --sidebar-link-hover-bg: rgba(255, 255, 255, 0.1);
+    --sidebar-icon-hover-color: #4cc9f0; /* Was --secondary-color */
+    --sidebar-active-indicator-color: #4cc9f0; /* Was --secondary-color */
+    
+    --sidebar-btn-primary-text: #4361ee;
+    --sidebar-btn-primary-bg: rgba(67, 97, 238, 0.15);
+    --sidebar-btn-primary-hover-text: white;
+    --sidebar-btn-primary-hover-bg: #4361ee;
+
+    --sidebar-btn-success-text: #2ecc71;
+    --sidebar-btn-success-bg: rgba(46, 204, 113, 0.15);
+    --sidebar-btn-success-hover-text: white;
+    --sidebar-btn-success-hover-bg: #2ecc71;
+
+    /* Added Info Button Variables */
+    --sidebar-btn-info-text: #17a2b8; /* Bootstrap info color */
+    --sidebar-btn-info-bg: rgba(23, 162, 184, 0.15);
+    --sidebar-btn-info-hover-text: white;
+    --sidebar-btn-info-hover-bg: #17a2b8;
+
+    --sidebar-badge-bg: #4cc9f0; /* Was --secondary-color */
+    --sidebar-badge-text: white;
+
+    /* Layout variables (can be global or scoped here if only for sidebar) */
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 80px;
+    --transition-speed: 0.3s;
+
+    /* Original styles using new scoped variables */
+    position: fixed;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: linear-gradient(135deg, var(--sidebar-bg-gradient-start), var(--sidebar-bg-gradient-end));
+    color: var(--sidebar-text-main);
+    transition: width var(--transition-speed), background var(--transition-speed); /* Added background transition */
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 1px solid transparent; /* Prepare for dark mode border */
+  }
+
+  /* Removed the global reset * { ... } as it's too broad for a partial */
+
+  /* Assuming body styles are for a standalone test, not for the actual partial */
+  /* body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7fc;
+    overflow-x: hidden;
+  } */
+
+  .layout-menu.collapsed {
+    width: var(--sidebar-collapsed-width);
+  }
+
+  .app-brand {
+    padding: 20px; /* Reverted to original padding */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 10px;
+  }
+
+  .app-brand-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--sidebar-text-main); /* Changed from white to var */
+  }
+
+  .app-brand-logo {
+    width: 60px;  /* Increased size */
+    height: 60px; /* Increased size */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: none; /* Ensured no box-shadow */
+    margin-left: -5px; /* Shift logo slightly left */
+  }
+
+  .app-brand-logo img {
+    width: 32px;
+    height: 32px;
+    transition: transform 0.4s ease-in-out; /* Smoother transition */
+    animation: pulse-logo 2.5s infinite ease-in-out; /* Added pulse animation */
+  }
+
+  @keyframes pulse-logo {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  .app-brand-link:hover .app-brand-logo img {
+    transform: scale(1.15) rotate(10deg); /* Added rotation on hover */
+    animation-play-state: paused; /* Pause pulse on hover to emphasize hover effect */
+  }
+
+  .app-brand-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-left: 8px; /* Further reduced margin-left to shift text left */
+    opacity: 1;
+    transition: opacity var(--transition-speed), width var(--transition-speed); /* Added width transition */
+    white-space: nowrap; /* Prevent wrapping */
+    overflow: hidden; /* Hide overflow */
+    
+    /* Animated Gradient Text */
+    background: linear-gradient(90deg, var(--sidebar-text-main), var(--sidebar-icon-hover-color), var(--sidebar-text-main));
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer-text 5s infinite linear;
+  }
+
+  @keyframes shimmer-text {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .collapsed .app-brand-text {
+    opacity: 0;
+    width: 0;
+    margin-left: 0; /* Remove margin when hidden */
+  }
+
+  .menu .menu-sub > .menu-item > .menu-link::before {
+    background-color: #ffffff;
+  }
+
+  .menu-header .menu-header-text {
+    color: #05fdff;
+  }
+
+  .menu-vertical .menu-icon {
+    /* inline-size: 1.375rem; */
+}
+
+.menu-icon { 
+  inline-size: 0 !important;
+}
+  .layout-menu-toggle {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    width: 15px;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    color: var(--sidebar-text-link); /* Ensure icon color is consistent */
+  }
+
+  .layout-menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: var(--sidebar-text-link-hover); /* Ensure icon color is consistent on hover */
+  }
+
+  .menu-inner {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .menu-header {
+    padding: 12px 25px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--sidebar-text-header);
+    margin-top: 15px;
+  }
+
+  .menu-item {
+    margin: 2px 0;
+    position: relative;
+  }
+
+  .menu-item:hover::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 70%;
+    background-color: var(--sidebar-active-indicator-color);
+    transform: translateY(-50%);
+    border-radius: 0 3px 3px 0;
+    box-shadow: 0 0 15px color-mix(in srgb, var(--sidebar-active-indicator-color) 70%, transparent);
+    animation: pulse-sidebar 1.5s infinite; /* Renamed animation to avoid global clash */
+  }
+
+  @keyframes pulse-sidebar { /* Renamed animation */
+    0% {
+      box-shadow: 0 0 5px color-mix(in srgb, var(--sidebar-active-indicator-color) 70%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 20px color-mix(in srgb, var(--sidebar-active-indicator-color) 90%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 5px color-mix(in srgb, var(--sidebar-active-indicator-color) 70%, transparent);
+    }
+  }
+
+  .menu-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 25px;
+    text-decoration: none;
+    color: var(--sidebar-text-link);
+    transition: all 0.3s;
+    border-radius: 0 30px 30px 0;
+    margin-right: 15px; /* Keep some space on the right */
+    overflow: hidden; /* To contain text and icon */
+  }
+
+  .menu-link:hover, .menu-item.active .menu-link {
+    background: var(--sidebar-link-hover-bg);
+    color: var(--sidebar-text-link-hover);
+    transform: translateX(5px);
+  }
+
+  .menu-icon {
+    margin-right: 15px;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px; /* Keep this for alignment */
+    transition: transform 0.3s;
+    flex-shrink: 0; /* Prevent icon from shrinking */
+  }
+
+  .menu-link:hover .menu-icon {
+    transform: scale(1.2);
+    color: var(--sidebar-icon-hover-color);
+  }
+
+  .menu-link .menu-icon i { /* Ensure FontAwesome icons render correctly */
+    font-size: inherit; 
+    line-height: 1;
+    vertical-align: middle; /* Better vertical alignment */
+  }
+  
+  .menu-item-text {
+    opacity: 1;
+    transition: opacity var(--transition-speed), width var(--transition-speed), margin-left var(--transition-speed);
+    white-space: nowrap;
+    overflow: hidden;
+    flex-grow: 1; /* Allow text to take available space */
+  }
+
+  .collapsed .menu-link {
+    padding-left: calc( (var(--sidebar-collapsed-width) - 20px - 2*5px ) / 2 ); /* Center icon when collapsed, 20px icon, 5px padding each side */
+    padding-right: calc( (var(--sidebar-collapsed-width) - 20px - 2*5px ) / 2 );
+    justify-content: center; /* Center icon and (hidden) text container */
+  }
+  
+  .collapsed .menu-icon {
+     margin-right: 0; /* No margin for icon when text is hidden */
+  }
+
+  .collapsed .menu-item-text {
+    opacity: 0;
+    width: 0;
+    margin-left: 0; /* No margin for text when hidden */
+  }
+
+
+  .menu-toggle { /* This class is on the <a> tag for dropdowns */
+    cursor: pointer;
+  }
+
+  .menu-sub {
+    list-style: none;
+    padding-left: 0; /* Remove default padding, will be handled by menu-item > btn */
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  
+  .collapsed .menu-sub { /* Sub-menus should still work when collapsed */
+    /* For now, assume they open normally, but might need position:absolute if sidebar is very narrow */
+  }
+
+  .menu-item.open .menu-sub {
+    max-height: 500px; /* Arbitrary large enough value */
+  }
+
+  /* Styling for buttons within the Quick Actions sub-menu */
+  .layout-menu .menu-sub .menu-item .btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start; /* Align icon and text to the left */
+    width: calc(100% - 30px); /* Full width minus some padding */
+    margin: 5px 15px; /* Top/bottom margin, and left/right to indent */
+    padding: 10px 15px; /* Comfortable padding */
+    border-radius: 8px; /* Consistent border-radius */
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  }
+
+  .layout-menu .menu-sub .menu-item .btn .menu-icon {
+    margin-right: 10px; /* Space between icon and text in button */
+    font-size: 1rem; /* Icon size in button */
+    flex-shrink: 0;
+  }
+  
+  /* General button styling, ensure it's scoped or specific enough */
+  .btn { 
+    display: flex; /* This might be too general, ensure it doesn't break other buttons */
+    align-items: center;
+    padding: 8px 15px; 
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+    margin: 8px 0; /* Margin for buttons inside menu items */
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Scoped button styles */
+  .layout-menu .btn-label-primary {
+    background: var(--sidebar-btn-primary-bg);
+    color: var(--sidebar-btn-primary-text);
+  }
+
+  .layout-menu .btn-label-primary:hover {
+    background: var(--sidebar-btn-primary-hover-bg);
+    color: var(--sidebar-btn-primary-hover-text);
+    box-shadow: 0 5px 15px color-mix(in srgb, var(--sidebar-btn-primary-hover-bg) 40%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .layout-menu .btn-label-success {
+    background: var(--sidebar-btn-success-bg);
+    color: var(--sidebar-btn-success-text);
+  }
+
+  .layout-menu .btn-label-success:hover {
+    background: var(--sidebar-btn-success-hover-bg);
+    color: var(--sidebar-btn-success-hover-text);
+    box-shadow: 0 5px 15px color-mix(in srgb, var(--sidebar-btn-success-hover-bg) 40%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .layout-menu .btn-label-info { /* Style for the new PDF button */
+    background: var(--sidebar-btn-info-bg);
+    color: var(--sidebar-btn-info-text);
+  }
+
+  .layout-menu .btn-label-info:hover {
+    background: var(--sidebar-btn-info-hover-bg);
+    color: var(--sidebar-btn-info-hover-text);
+    box-shadow: 0 5px 15px color-mix(in srgb, var(--sidebar-btn-info-hover-bg) 40%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .waves-effect {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .waves-effect:after {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, #fff 10%, transparent 10.01%);
+    background-repeat: no-repeat;
+    background-position: 50%;
+    transform: scale(10, 10);
+    opacity: 0;
+    transition: transform 0.5s, opacity 1s;
+  }
+
+  .waves-effect:active:after {
+    transform: scale(0, 0);
+    opacity: 0.3;
+    transition: 0s;
+  }
+
+  /* Responsive adjustments for mobile - sidebar hides off-screen */
+  @media (max-width: 992px) {
+    .layout-menu:not(.show) { /* Ensure it's hidden by default unless .show is present */
+      transform: translateX(-100%);
+    }
+    
+    .layout-menu.show {
+      transform: translateX(0);
+    }
+  }
+
+  /* Custom scrollbar */
+  .layout-menu::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .layout-menu::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .layout-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+  }
+
+  .layout-menu::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  /* Icons styling */
+  .icon-base { /* Not used in current HTML, but good to have if needed */
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Notification badge */
+  .menu-item .badge {
+    position: absolute;
+    right: 20px;
+    top: 12px;
+    background: var(--sidebar-badge-bg);
+    color: var(--sidebar-badge-text);
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  }
+  
+  .collapsed .menu-item .badge {
+    opacity: 0; /* Hide badge when collapsed */
+    transition: opacity var(--transition-speed);
+  }
+
+
+  /* Feature icons (not used in current menu items, but style exists) */
+  .feature-icon {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+  }
+
+  /* ... Diğer mevcut stiller ... */
+
+  /* YENİ EKLENECEK ANA İÇERİK STİLİ - GÜNCELLENDİ */
+  /* Default state (sidebar open) for desktop */
+  .layout-wrapper .layout-container .layout-page {
+    margin-left: var(--sidebar-width);
+    transition: margin-left var(--transition-speed);
+    /* padding and min-height are likely better handled by core.css or can be re-added if needed */
+  }
+
+  /* Collapsed state for desktop, relying on class set by theme's menu.js on <html> */
+  html.layout-menu-collapsed .layout-wrapper .layout-container .layout-page {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+
+  /* Mobile: Theme's core.css should handle .layout-page margin (usually 0 for overlay menu) */
+  @media (max-width: 1199.98px) { /* Theme's typical XL breakpoint */
+    .layout-wrapper .layout-container .layout-page {
+        margin-left: 0px !important; /* Ensure no margin when menu is overlay or hidden on mobile */
+    }
+    /* If the theme uses a class like 'layout-menu-expanded' on html/body for mobile open state
+       and you need to push content instead of overlay: */
+    /*
+    html.layout-menu-expanded .layout-wrapper .layout-container .layout-page {
+        margin-left: var(--sidebar-width) !important;
+    }
+    */
+  }
+</style>
+
+<!-- Dark Mode Styles for Sidebar -->
+<style>
+  [data-bs-theme="dark"] .layout-menu {
+    /* Refined Dark Theme Colors - Dark Purple/Indigo Gradient */
+    --sidebar-bg-gradient-start: #371A4F; /* Dark Purple */
+    --sidebar-bg-gradient-end: #2C2849;   /* Darker Indigo/Purple */
+    
+    --sidebar-text-main: #d1d5db;            /* Slightly brighter light grey text for better contrast */
+    --sidebar-text-link: rgba(209, 213, 219, 0.8);
+    --sidebar-text-link-hover: #ffffff;
+    --sidebar-text-header: rgba(197, 200, 204, 0.6);
+
+    --sidebar-link-hover-bg: rgba(255, 255, 255, 0.05); /* Very subtle hover */
+    --sidebar-icon-hover-color: #8e82f7; /* A brighter lavender for dark bg */
+    --sidebar-active-indicator-color: #8e82f7; 
+    
+    --sidebar-btn-primary-text: #a79bf8; 
+    --sidebar-btn-primary-bg: rgba(167, 155, 248, 0.1);
+    --sidebar-btn-primary-hover-text: #ffffff;
+    --sidebar-btn-primary-hover-bg: #8e82f7;
+
+    --sidebar-btn-success-text: #66bb6a; /* Slightly brighter green */
+    --sidebar-btn-success-bg: rgba(102, 187, 106, 0.1);
+    --sidebar-btn-success-hover-text: #ffffff;
+    --sidebar-btn-success-hover-bg: #66bb6a;
+
+    /* Added Info Button Variables for Dark Mode */
+    --sidebar-btn-info-text: #4dbfde; /* Lighter cyan for dark mode */
+    --sidebar-btn-info-bg: rgba(77, 191, 222, 0.1);
+    --sidebar-btn-info-hover-text: #ffffff;
+    --sidebar-btn-info-hover-bg: #4dbfde;
+
+    --sidebar-badge-bg: #8e82f7;
+    --sidebar-badge-text: #1c1830; /* Darker text for badge on lavender bg */
+
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.6); /* Slightly stronger shadow */
+    border-right: 1px solid #2a2541; /* Border matching the new dark theme */
+  }
+
+  [data-bs-theme="dark"] .app-brand {
+    border-bottom: 1px solid rgba(209, 213, 219, 0.1); /* Lighter border for app brand on dark bg */
+  }
+  
+  [data-bs-theme="dark"] .app-brand-text {
+    /* Adjust shimmer for dark mode if needed, or use different colors */
+    background: linear-gradient(90deg, var(--sidebar-text-main), var(--sidebar-icon-hover-color), var(--sidebar-text-main));
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer-text-dark 5s infinite linear; /* Can use a different animation or same */
+  }
+
+  @keyframes shimmer-text-dark { /* Optional: if you want different shimmer colors for dark mode */
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+
+  [data-bs-theme="dark"] .layout-menu .btn-label-primary {
+    background: var(--sidebar-btn-primary-bg);
+    color: var(--sidebar-btn-primary-text);
+  }
+  [data-bs-theme="dark"] .layout-menu .btn-label-primary:hover {
+    background: var(--sidebar-btn-primary-hover-bg);
+    color: var(--sidebar-btn-primary-hover-text);
+  }
+  [data-bs-theme="dark"] .layout-menu .btn-label-success {
+    background: var(--sidebar-btn-success-bg);
+    color: var(--sidebar-btn-success-text);
+  }
+  [data-bs-theme="dark"] .layout-menu .btn-label-success:hover {
+    background: var(--sidebar-btn-success-hover-bg);
+    color: var(--sidebar-btn-success-hover-text);
+  }
+  [data-bs-theme="dark"] .layout-menu .btn-label-info { /* Style for new PDF button in dark mode */
+    background: var(--sidebar-btn-info-bg);
+    color: var(--sidebar-btn-info-text);
+  }
+  [data-bs-theme="dark"] .layout-menu .btn-label-info:hover {
+    background: var(--sidebar-btn-info-hover-bg);
+    color: var(--sidebar-btn-info-hover-text);
+  }
+
+  [data-bs-theme="dark"] .menu-item .badge {
+      background: var(--sidebar-badge-bg);
+      color: var(--sidebar-badge-text);
+  }
+
+  [data-bs-theme="dark"] .layout-menu::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  [data-bs-theme="dark"] .layout-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  [data-bs-theme="dark"] .layout-menu::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+</style>
+
+<!-- Font Awesome - ideally move to base.html <head> if not already there -->
+<!-- Make sure FontAwesome is loaded, preferably in base.html -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+<aside id="layout-menu" class="layout-menu menu-vertical menu">
+  <div class="app-brand demo">
+    <a href="{{ url_for('main.index') }}" class="app-brand-link"> {# Assuming main.index is your homepage #}
+      <span class="app-brand-logo">
+        <div id="lottie-sidebar-logo" style="width: 55px; height: 55px;"></div>
+      </span>
+      <span class="app-brand-text">SmartNotAI</span>
+    </a>
+    <a href="javascript:void(0);" class="layout-menu-toggle" id="menu-toggle">
+      <i class="fas fa-bars"></i>
+    </a>
+  </div>
+  <div class="menu-inner-shadow"></div>
+  <ul class="menu-inner py-1">
+    <!-- Quick Actions -->
+    <li class="menu-item open">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <span class="menu-icon"><i class="fas fa-bolt"></i></span>
+        <div class="menu-item-text">Hızlı İşlemler</div>
+      </a>
+      <ul class="menu-sub">
+        <li class="menu-item">
+          <a class="btn btn-label-primary waves-effect" href="{{ url_for('main.upload_audio') }}">
+            <i class="fas fa-users menu-icon"></i>Toplantı Özetle
+          </a>
+        </li>
+        <li class="menu-item">
+          {# New PDF Summarize Button - Assuming a route named 'main.upload_pdf' will be created #}
+          <a class="btn btn-label-info waves-effect" href="{{ url_for('main.upload_pdf') }}">
+            <i class="fas fa-file-pdf menu-icon"></i>PDF Özetle
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="btn btn-label-success waves-effect" href="{{ url_for('main.new_chat') }}"> {# FIXED LINK #}
+            <i class="fas fa-plus-circle menu-icon"></i>Yeni Sohbet
+          </a>
+        </li>
+      </ul>
+    </li>
+    
+    <!-- Dashboard -->
+    <li class="menu-item open">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <span class="menu-icon"><i class="fas fa-home"></i></span>
+        <div class="menu-item-text">Panelim</div>
+      </a>
+      <ul class="menu-sub">
+        {# Removed Summaries link from here #}
+        <li class="menu-item">
+          <a href="{{ url_for('main.chats') }}" class="menu-link"> {# Assuming 'chats' is the route name #}
+            <span class="menu-icon"><i class="fas fa-comments"></i></span>
+            <div class="menu-item-text">Sohbetler</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="{{ url_for('main.audio_files') }}" class="menu-link"> {# Assuming 'audio_files' is the route name #}
+            <span class="menu-icon"><i class="fas fa-headphones"></i></span>
+            <div class="menu-item-text">Ses Dosyaları</div>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a href="{{ url_for('main.pdf_files_list') }}" class="menu-link"> {# New PDF Files link #}
+            <span class="menu-icon"><i class="fas fa-file-pdf"></i></span>
+            <div class="menu-item-text">PDF'lerim</div>
+          </a>
+        </li>
+      </ul>
+    </li>
+    
+    <!-- Account Settings -->
+    <li class="menu-header small">
+      <span class="menu-header-text">Hesap Ayarları</span>
+    </li>
+    <li class="menu-item">
+      <a href="{{ url_for('main.profile') }}" class="menu-link"> {# Assuming 'profile' is the route name #}
+        <span class="menu-icon"><i class="fas fa-user"></i></span>
+        <div class="menu-item-text">Profili Görüntüle</div>
+      </a>
+    </li>
+    <li class="menu-item">
+      <a href="{{ url_for('main.edit_profile') }}" class="menu-link"> {# Assuming 'edit_profile' is the route name #}
+        <span class="menu-icon"><i class="fas fa-user-edit"></i></span>
+        <div class="menu-item-text">Profili Düzenle</div>
+      </a>
+    </li>
+    <li class="menu-item">
+      <a href="{{ url_for('main.change_password') }}" class="menu-link"> {# Assuming 'change_password' is the route name #}
+        <span class="menu-icon"><i class="fas fa-lock"></i></span>
+        <div class="menu-item-text">Şifreyi Değiştir</div>
+      </a>
+    </li>
+  </ul>
+</aside>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // const menuToggle = document.getElementById('menu-toggle'); // Handled by theme's menu.js via .layout-menu-toggle class
+    const layoutMenu = document.getElementById('layout-menu'); // Still needed for other parts of the script
+    
+    // Sidebar collapse/expand toggle - REMOVED
+    // This functionality should be handled by the theme's main menu script (assets/vendor/js/menu.js)
+    // which listens for clicks on elements with the 'layout-menu-toggle' class (present on the hamburger button).
+    // It will toggle 'layout-menu-collapsed' on the <html> tag for desktop,
+    // and 'layout-menu-expanded' for mobile, which our CSS for .layout-page relies on.
+    
+    // Menü toggle işlevselliği (for sub-menus)
+    const menuInner = document.querySelector('.menu-inner');
+    if (menuInner) {
+      menuInner.addEventListener('click', function(event) {
+        const link = event.target.closest('.menu-link.menu-toggle');
+        
+        if (link) {
+          event.preventDefault();
+          event.stopPropagation();
+          
+          const menuItem = link.closest('.menu-item');
+          if (menuItem) {
+            // Sadece geçerli menüyü aç/kapat
+            // Diğer açık menüleri kapatma işlemini kaldırdık.
+            menuItem.classList.toggle('open');
+          }
+        }
+      });
+    }
+    
+    // Dışarı tıklandığında menüleri kapat
+    document.addEventListener('click', function(event) {
+      const isMobile = window.innerWidth <= 992;
+      const menuInner = document.querySelector('.menu-inner'); // Ensure menuInner is accessible
+      const layoutMenu = document.getElementById('layout-menu'); // layoutMenu'yu burada tanımla
+      const menuToggle = document.getElementById('menu-toggle'); // menuToggle'ı burada tanımla
+
+
+      // Close sub-menus if click is outside .menu-inner
+      // Check if menuInner exists and the click was not on a sub-menu toggle link itself (which handles its own propagation)
+      // Also ensure the click is not inside the layoutMenu itself, to prevent closing when interacting with other parts of the menu.
+      if (menuInner && !menuInner.contains(event.target) && 
+          !event.target.closest('.menu-link.menu-toggle') &&
+          layoutMenu && !layoutMenu.contains(event.target)) {
+        document.querySelectorAll('.menu-inner > .menu-item.open').forEach(function(item) {
+            // Sadece ana menü öğelerini kapat, alt menülerin içindeki butonlara tıklamayı etkileme
+            // Bu kontrol, alt menüdeki butonlara tıklandığında ana menünün kapanmasını engeller.
+            if (!item.contains(event.target)) {
+                 item.classList.remove('open');
+            }
+        });
+      }
+
+      // Close main mobile sidebar if click is outside of it and not on the toggle button
+      if (isMobile && layoutMenu && layoutMenu.classList.contains('show')) {
+        // Check menuToggle exists before trying to access contains on it
+        const clickedOnToggle = menuToggle && (menuToggle.contains(event.target) || event.target === menuToggle);
+        if (!layoutMenu.contains(event.target) && !clickedOnToggle) {
+            layoutMenu.classList.remove('show');
+        }
+      }
+    });
+
+    // Function to handle responsive changes for the main sidebar - REMOVED
+    // Theme's CSS and menu.js should handle responsive states.
+    
+    // Initial setup on DOMContentLoaded and add resize listener - REMOVED
+    
+    // Ripple efekti (isteğe bağlı)
+    const buttonsWithWaves = document.querySelectorAll('.waves-effect');
+    buttonsWithWaves.forEach(function(button) {
+      button.addEventListener('mousedown', createRipple);
+    });
+    
+    function createRipple(e) {
+      const button = e.currentTarget;
+      const rect = button.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      
+      ripple.className = 'waves-ripple';
+      ripple.style.height = ripple.style.width = Math.max(rect.width, rect.height) + 'px';
+      ripple.style.top = (e.clientY - rect.top - ripple.offsetHeight / 2) + 'px';
+      ripple.style.left = (e.clientX - rect.left - ripple.offsetWidth / 2) + 'px';
+      
+      button.appendChild(ripple);
+      
+      setTimeout(() => ripple.remove(), 500);
+    }
+
+    // Load Lottie animation for the sidebar logo
+    const sidebarLogoContainer = document.getElementById('lottie-sidebar-logo');
+    if (sidebarLogoContainer && typeof lottie !== 'undefined') {
+      lottie.loadAnimation({
+        container: sidebarLogoContainer, // the dom element that will contain the animation
+        renderer: 'svg',
+        loop: true,
+        autoplay: true,
+        path: "{{ url_for('static', filename='img/sitelogo.json') }}" // the path to the animation json
+      });
+    }
+  });
+</script>

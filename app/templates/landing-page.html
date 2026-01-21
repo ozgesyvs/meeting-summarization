@@ -1,0 +1,1275 @@
+<!doctype html>
+
+<html
+  lang="en"
+  class="layout-navbar-fixed layout-wide"
+  dir="ltr"
+  data-skin="default"
+  data-assets-path="static/assets/"
+  data-template="front-pages-no-customizer"
+  data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+
+    <title>SmartNotAI | Özge Siyavuş</title>
+
+    <meta name="description" content="" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="static/assets/img/favicon/favicon.ico" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&ampdisplay=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="static/assets/vendor/fonts/iconify-icons.css" />
+
+    <!-- Core CSS -->
+    <!-- build:css assets/vendor/css/theme.css  -->
+
+    <link rel="stylesheet" href="static/assets/vendor/libs/node-waves/node-waves.css" />
+
+    <link rel="stylesheet" href="static/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="static/assets/css/demo.css" />
+
+    <link rel="stylesheet" href="static/assets/vendor/css/pages/front-page.css" />
+
+    <!-- Vendors CSS -->
+
+    <!-- endbuild -->
+
+    <link rel="stylesheet" href="static/assets/vendor/libs/nouislider/nouislider.css" />
+    <link rel="stylesheet" href="static/assets/vendor/libs/swiper/swiper.css" />
+
+    <!-- Page CSS -->
+
+    <link rel="stylesheet" href="static/assets/vendor/css/pages/front-page-landing.css" />
+
+    <!-- Helpers -->
+    <script src="static/assets/vendor/js/helpers.js"></script>
+    <!--! Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+
+    <!--? Config:  Mandatory theme config file contain global vars & default theme options, Set your preferred theme option in this file.  -->
+
+    <script src="static/assets/js/front-config.js"></script>
+    <style>
+      #heroAnimationImg .slideshow-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* Ensures the whole image is visible */
+        opacity: 0; /* Start hidden */
+        animation-name: heroSlideshowAnimation;
+        animation-duration: 20s; /* Total cycle for 4 images (5s per image) */
+        animation-iteration-count: infinite;
+        max-height: 90%; /* Restore max-height to control image size within container */
+        box-shadow: 5px 15px 35px rgba(80, 60, 160, 0.4); /* Adjusted shadow for 3D effect */
+        transform: perspective(1000px) rotateY(-5deg); /* Added 3D effect */
+        transition: transform 0.5s ease-out, box-shadow 0.5s ease-out; /* Smooth transition for hover (optional) */
+      }
+
+      #heroAnimationImg .slideshow-img:hover { /* Optional: Enhance 3D effect on hover */
+        transform: perspective(1000px) rotateY(0deg) scale(1.05);
+        box-shadow: 10px 20px 45px rgba(80, 60, 160, 0.5);
+      }
+
+      #heroAnimationTextContainer .hero-text-slide {
+        position: absolute;
+        left: 0; /* Ensure it spans the width of its container for centering */
+        right: 0; /* Ensure it spans the width of its container for centering */
+        top: 50%;
+        transform: translateY(-50%) translateY(15px); /* Initial state for animation */
+        opacity: 0;
+        animation-name: heroTextSlideshowAnimation;
+        animation-duration: 20s; /* Same as image slideshow */
+        animation-iteration-count: infinite;
+        font-size: 1.05rem; /* Base font size for the slide */
+        line-height: 1.6; /* Increased line height for better readability */
+        text-shadow: 0px 1px 1px rgba(0,0,0,0.03); /* Softer shadow */
+        text-align: center; /* Center align text within the slide */
+        padding: 1rem; /* Adjusted padding for circular shape */
+        border-radius: 1rem; /* Make it a square with rounded corners */
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Enhanced shadow */
+        border: none; /* Removed border */
+        width: 240px; /* Increased width for better text fit */
+        height: 220px; /* Fixed height for circle, same as width */
+        /* Ensure heroTextSlideshowAnimation is correctly applied for visibility */
+        animation-name: heroTextSlideshowAnimation; 
+        animation-duration: 20s;
+        animation-iteration-count: infinite;
+        /* Individual background-images will be set on nth-child */
+        margin-left: auto; /* Center the card */
+        margin-right: auto; /* Center the card */
+        display: flex; /* For centering content */
+        flex-direction: column; /* Stack title and description */
+        justify-content: center; /* Center content vertically */
+        align-items: center; /* Center content horizontally */
+      }
+
+      #heroAnimationTextContainer .hero-text-slide .smartnotai-animated {
+        font-weight: bold; /* Ensure titles remain bold */
+        display: block; /* Make it a block element */
+        font-size: 1.1rem; /* Slightly increased font size */
+        margin-bottom: 0.6rem; /* Adjusted space below title */
+        /* General .smartnotai-animated styles (like animation name and background-size) will apply. */
+        /* We will override the background-image for each specific title below. */
+        /* Ensure text fill color is transparent to show the gradient */
+        -webkit-text-fill-color: transparent;
+        -webkit-background-clip: text;
+        background-clip: text;
+        /* Re-apply animation, specific gradients will be animated by the existing colorChange keyframes */
+         animation: colorChange 5s infinite alternate; 
+      }
+
+      #heroAnimationTextContainer .hero-text-slide .description-text {
+        color: #2c3e50; /* Dark color for description text, e.g., a dark slate gray */
+        font-weight: 400; /* Normal font weight for description */
+        display: block; /* Make it a block element for centering */
+        font-size: 0.98rem; /* Slightly smaller font to encourage wrapping */
+      }
+
+      #heroAnimationTextContainer .hero-text-slide:nth-child(1) {
+        animation-delay: 0s; /* This is for the slide transition, keep it */
+        background-color: #ffffff; /* Changed to white background */
+      }
+      #heroAnimationTextContainer .hero-text-slide:nth-child(1) .smartnotai-animated {
+        background-image: linear-gradient(to right, #8e44ad, #3498db, #8e44ad); /* Purple-Blue gradient for title */
+      }
+      #heroAnimationTextContainer .hero-text-slide:nth-child(2) {
+        animation-delay: 5s; /* This is for the slide transition, keep it */
+        background-color: #ffffff; /* Changed to white background */
+      }
+      #heroAnimationTextContainer .hero-text-slide:nth-child(2) .smartnotai-animated {
+        background-image: linear-gradient(to right, #8e44ad, #3498db, #8e44ad); /* Purple-Blue gradient for title (from child 1) */
+      }
+      #heroAnimationTextContainer .hero-text-slide:nth-child(3) {
+        animation-delay: 10s; /* This is for the slide transition, keep it */
+        background-color: #ffffff; /* Changed to white background */
+      }
+      #heroAnimationTextContainer .hero-text-slide:nth-child(3) .smartnotai-animated {
+        background-image: linear-gradient(to right, #1e88e5, #d81b60, #1e88e5); /* Blue to Pinkish-Purple gradient for title */
+      }
+      #heroAnimationTextContainer .hero-text-slide:nth-child(4) {
+        animation-delay: 15s; /* This is for the slide transition, keep it */
+        background-color: #ffffff; /* Changed to white background */
+      }
+      #heroAnimationTextContainer .hero-text-slide:nth-child(4) .smartnotai-animated {
+        background-image: linear-gradient(to right, #1e88e5, #d81b60, #1e88e5); /* Blue to Pinkish-Purple gradient for title (from child 3) */
+      }
+
+
+      #heroAnimationImg .slideshow-img:nth-child(1) {
+        animation-delay: 0s; /* First image starts immediately */
+      }
+
+      #heroAnimationImg .slideshow-img:nth-child(2) {
+        animation-delay: 5s; /* Second image starts after 5 seconds */
+      }
+
+      #heroAnimationImg .slideshow-img:nth-child(3) {
+        animation-delay: 10s; /* Third image starts after 10 seconds */
+      }
+
+      #heroAnimationImg .slideshow-img:nth-child(4) {
+        animation-delay: 15s; /* Fourth image starts after 15 seconds */
+      }
+
+      @keyframes heroSlideshowAnimation {
+        0%   { opacity: 0; }
+        2.5% { opacity: 1; }  /* Image Fade in for 0.5s */
+        22.5% { opacity: 1; }  /* Image Stay visible for 4s */
+        25%  { opacity: 0; }  /* Image Fade out for 0.5s */
+        100% { opacity: 0; }
+      }
+
+      /* Removed @keyframes softGradientAnimation as it's no longer used and caused issues */
+
+      @keyframes heroTextSlideshowAnimation {
+        /* Text slot is 25% of total duration (5s) */
+        /* Example: Text appears 0.2s after image starts appearing, and disappears 0.2s before image starts disappearing */
+        0%      { opacity: 0; transform: translateY(-50%) translateY(20px) scale(0.98); } /* Initial state, slightly down and smaller */
+        1.5%    { opacity: 1; transform: translateY(-50%) translateY(0) scale(1); }   /* Text fades in (0.3s into 5s slot) */
+        21%     { opacity: 1; transform: translateY(-50%) translateY(0) scale(1); }   /* Text stays visible (until 4.2s into 5s slot) */
+        22.5%   { opacity: 0; transform: translateY(-50%) translateY(-20px) scale(0.98); } /* Text fades out (0.5s before end of 5s slot), moves up */
+        25%, 100% { opacity: 0; transform: translateY(-50%) translateY(20px) scale(0.98); } /* Hidden, reset for next cycle's start */
+      }
+
+      .app-brand-text.menu-text {
+        font-size: 1.5rem; /* Slightly larger font for SmartNotAI */
+        /* text-shadow: 0px 1px 2px rgba(0,0,0,0.1); /* Subtle text shadow for effect */
+      }
+
+      .smartnotai-animated {
+        animation: colorChange 5s infinite alternate;
+        background-image: linear-gradient(to right, #777BFF, #FF7B7B, #7BFFB8, #777BFF);
+        background-size: 200% auto;
+        color: #000;
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      @keyframes colorChange {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 100% 50%; }
+      }
+
+      .animated-profile-frame {
+        position: relative;
+        display: inline-block; 
+        padding: 5px; 
+        border-radius: 50%; 
+        overflow: hidden; 
+        box-shadow: 0 0 15px rgba(var(--bs-info-rgb), 0.5);
+      }
+      .animated-profile-frame.primary-theme {
+        box-shadow: 0 0 15px rgba(var(--bs-primary-rgb), 0.5);
+      }
+
+      .animated-profile-frame::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 50%;
+        border: 3px solid transparent;
+        background: linear-gradient(45deg, var(--bs-info), var(--bs-info-border-subtle), var(--bs-info-text-emphasis)) border-box;
+        -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: destination-out;
+        mask-composite: exclude;
+        animation: rotateBorder 4s linear infinite;
+      }
+      .animated-profile-frame.primary-theme::before {
+        background: linear-gradient(45deg, var(--bs-primary), var(--bs-primary-border-subtle), var(--bs-primary-text-emphasis)) border-box;
+      }
+
+      @keyframes rotateBorder {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .team-image-box img.profile-image-inside-frame {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover; 
+        border-radius: 50%; 
+      }
+    </style>
+  </head>
+
+  <body>
+    <script src="static/assets/vendor/js/dropdown-hover.js"></script>
+    <script src="static/assets/vendor/js/mega-dropdown.js"></script>
+    <!-- Navbar: Start -->
+    <nav class="layout-navbar shadow-none py-0">
+      <div class="container">
+        <div class="navbar navbar-expand-lg landing-navbar px-3 px-md-8 py-1">
+          <!-- Menu logo wrapper: Start -->
+          <div class="navbar-brand app-brand demo d-flex py-0 me-4 me-xl-8 ms-0">
+            <!-- Mobile menu toggle: Start-->
+            <button
+              class="navbar-toggler border-0 px-0 me-4"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarSupportedContent"
+              aria-controls="navbarSupportedContent"
+              aria-expanded="false"
+              aria-label="Toggle navigation">
+              <i class="icon-base ti tabler-menu-2 icon-lg align-middle text-heading fw-medium"></i>
+            </button>
+            <!-- Mobile menu toggle: End-->
+            <a href="javascript:void(0);" class="app-brand-link d-flex align-items-center">
+              <lottie-player
+                src="{{ url_for('static', filename='img/sitelogo.json') }}"
+                background="transparent"
+                speed="1"
+                style="width: 70px; height: 70px;" /* Increased size */
+                loop
+                autoplay></lottie-player>
+              <span class="app-brand-text demo menu-text smartnotai-animated fw-bolder ms-2 ps-1">SmartNotAI</span>
+            </a>
+          </div>
+          <!-- Menu logo wrapper: End -->
+          <!-- Menu wrapper: Start -->
+          <div class="collapse navbar-collapse landing-nav-menu" id="navbarSupportedContent">
+            <button
+              class="navbar-toggler border-0 text-heading position-absolute end-0 top-0 scaleX-n1-rtl p-2"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarSupportedContent"
+              aria-controls="navbarSupportedContent"
+              aria-expanded="false"
+              aria-label="Toggle navigation">
+              <i class="icon-base ti tabler-x icon-lg"></i>
+            </button>
+            <ul class="navbar-nav me-auto">
+              <li class="nav-item">
+                <a class="nav-link fw-medium" aria-current="page" href="#landingHero">Ana Sayfa</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link fw-medium" href="#landingFeatures">Özellikler</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link fw-medium" href="#landingTeam">Ekibimiz</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link fw-medium" href="#landingFAQ">SSS</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link fw-medium" href="#landingContact">Bize Ulaşın</a>
+              </li>
+            </ul>
+          </div>
+          <div class="landing-menu-overlay d-lg-none"></div>
+          <!-- Menu wrapper: End -->
+          <!-- Toolbar: Start -->
+          <ul class="navbar-nav flex-row align-items-center ms-auto">
+            <!-- navbar button: Start -->
+            <li>
+              <a href="{{ url_for('main.login') }}" class="btn btn-primary" target="_blank"
+                ><span class="tf-icons icon-base ti tabler-login scaleX-n1-rtl me-md-1"></span
+                ><span class="d-none d-md-block">Giriş Yap / Kayıt Ol</span></a
+              >
+            </li>
+            <!-- navbar button: End -->
+          </ul>
+          <!-- Toolbar: End -->
+        </div>
+      </div>
+    </nav>
+    <!-- Navbar: End -->
+
+    <!-- Sections:Start -->
+
+    <div data-bs-spy="scroll" class="scrollspy-example">
+      <!-- Hero: Start -->
+      <section id="hero-animation">
+        <div id="landingHero" class="section-py landing-hero position-relative" style="padding-top: 7rem; padding-bottom: 7rem;">
+          <img
+            src="static/assets/img/front-pages/backgrounds/hero-bg.png"
+            alt="hero background"
+            class="position-absolute top-0 start-50 translate-middle-x object-fit-cover w-100 h-100"
+            data-speed="1" />
+          <div class="container">
+            <div class="hero-text-box position-relative row align-items-center"> <!-- Use Bootstrap row for columns, removed py-lg-5 -->
+              <!-- Text and Button (Left on LG, Bottom on SM) -->
+              <div class="col-lg-7 col-md-4 text-lg-start order-lg-1" style="transform: translateX(-50px) translateY(40px);">
+                <h1 class="text-primary hero-title display-6 fw-extrabold">
+                  Toplantılarınızı SmartNotAI ile Özetleyin
+                </h1>
+                <h2 class="hero-sub-title h6 mb-6">
+                  SmartNotAI ile ses kayıtlarınızı ve PDF dökümanlarınızı saniyeler içinde metne dönüştürün, özetleyin ve içerikleriyle interaktif sohbetler gerçekleştirin.
+                </h2>
+                <div class="landing-hero-btn mt-4">
+                   <a href="{{ url_for('main.register') }}" class="btn btn-primary btn-lg">Hemen Ücretsiz Dene</a>
+                </div>
+              </div>
+              <!-- Lottie Animation (Right on LG, Top on SM) -->
+              <div class="col-lg-5 col-md-10 text-lg-end mb-2 mb-lg-6 order-lg-2">
+                <lottie-player
+                  src="{{ url_for('static', filename='img/anasayfaani.json') }}"
+                  background="transparent"
+                  speed="1"
+                  style="width: 100%; max-width: 950px; height: auto; margin-left: auto; transform: translateX(90px) translateY(50px) scale(1.7);" /* Further increased max-width & align right */
+                  loop
+                  autoplay>
+                </lottie-player>
+              </div>
+            </div>
+            <div id="heroDashboardAnimation" class="hero-animation-img mt-5 d-flex align-items-center justify-content-start">
+                <!-- Lottie Animation -->
+                <div style="flex: 0 0 110px; margin-right: 10px; height: 560px; display: flex; align-items: center;"> 
+                    <lottie-player
+                        src="{{ url_for('static', filename='img/oksembol.json') }}"
+                        background="transparent"
+                        speed="1"
+                        style="width: 100%; height: auto; max-height: 150px;" /* Lottie max height */
+                        loop
+                        autoplay>
+                    </lottie-player>
+                </div>
+                <!-- Image Slideshow -->
+                <div id="heroAnimationImg" class="position-relative hero-dashboard-img" style="flex: 0 0 65%; height: 560px; top: 70px;"> 
+                  <img
+                    src="{{ url_for('static', filename='img/resim1.png') }}"
+                    alt="SmartNotAI Arayüz Görüntüsü 1 - Ses Yükleme"
+                    class="slideshow-img" />
+                  <img
+                    src="{{ url_for('static', filename='img/resim2.png') }}"
+                    alt="SmartNotAI Arayüz Görüntüsü 2 - PDF Özetleme"
+                    class="slideshow-img" />
+                  <img
+                    src="{{ url_for('static', filename='img/resim3.png') }}"
+                    alt="SmartNotAI Arayüz Görüntüsü 3 - Sohbet"
+                    class="slideshow-img" />
+                  <img
+                    src="{{ url_for('static', filename='img/resim4.png') }}"
+                    alt="SmartNotAI Arayüz Görüntüsü 4 - Profil"
+                    class="slideshow-img" />
+                </div>
+                <!-- Text Slideshow -->
+                <div id="heroAnimationTextContainer" class="position-relative" style="flex: 1 1 auto; height: 560px; padding-left: 65px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; top: 70px; max-width: 22%;">
+                    <p class="hero-text-slide">
+                        <span class="smartnotai-animated">Ses Kayıtları</span>
+                        <span class="description-text">Yüklediğiniz ses dosyalarını saniyeler içinde doğru bir şekilde metne dönüştürün ve ardından bu metinlerden kapsamlı, anlaşılır özetler elde edin.</span>
+                    </p>
+                    <p class="hero-text-slide">
+                        <span class="smartnotai-animated">PDF Dökümanlar</span>
+                        <span class="description-text">Uzun ve karmaşık PDF belgelerinizdeki temel bilgileri hızla çıkararak, önemli noktalardan oluşan etkili özetler oluşturun.</span>
+                    </p>
+                    <p class="hero-text-slide">
+                        <span class="smartnotai-animated">İnteraktif Sohbet</span>
+                        <span class="description-text">Yapay zeka destekli gelişmiş sohbet robotumuzla yüklediğiniz dökümanların içeriği hakkında detaylı sorular sorun ve anında yanıtlar alın.</span>
+                    </p>
+                    <p class="hero-text-slide">
+                        <span class="smartnotai-animated">Kullanıcı Profili</span>
+                        <span class="description-text">Kullanıcı dostu ve kişiselleştirilebilir profil sayfanızda hesap bilgilerinizi kolayca yönetin ve platform deneyiminizi kendi tercihlerinize göre optimize edin.</span>
+                    </p>
+                </div>
+            </div>
+          </div>
+        </div>
+        <div class="landing-hero-blank"></div>
+      </section>
+      <!-- Hero: End -->
+
+      <!-- Useful features: Start -->
+      <section id="landingFeatures" class="section-py landing-features">
+        <div class="container">
+          <div class="text-center mb-4">
+            <span class="badge bg-label-primary">Kullanışlı Özellikler</span>
+          </div>
+          <h4 class="text-center mb-1">
+            <span class="position-relative fw-extrabold z-1"
+              >Yapay Zeka Destekli
+              <img
+                src="static/assets/img/front-pages/icons/section-title-icon.png"
+                alt="yapay zeka ikonu"
+                class="section-title-img position-absolute object-fit-contain bottom-0 z-n1" />
+            </span>
+            Toplantı Çözümleri
+          </h4>
+          <p class="text-center mb-12">
+            Ses kayıtlarınızı ve PDF dökümanlarınızı saniyeler içinde metne dönüştürün, özetleyin ve içerikleriyle interaktif sohbetler gerçekleştirin.
+          </p>
+          <div class="features-icon-wrapper row gx-0 gy-6 g-sm-12">
+            <div class="col-lg-4 col-sm-6 text-center features-icon-box">
+              <div class="mb-4 text-primary text-center">
+                <i class="icon-base ti tabler-microphone icon-lg"></i>
+              </div>
+              <h5 class="mb-2">Ses Kaydından Metne ve Özet</h5>
+              <p class="features-icon-description">
+                Ses kayıtlarınızı kolayca metne çevirin ve önemli noktaları içeren özetler oluşturun.
+              </p>
+            </div>
+            <div class="col-lg-4 col-sm-6 text-center features-icon-box">
+              <div class="mb-4 text-primary text-center">
+                <i class="icon-base ti tabler-file-text icon-lg"></i>
+              </div>
+              <h5 class="mb-2">PDF'ten Özet Çıkarma</h5>
+              <p class="features-icon-description">
+                PDF dosyalarınızdaki uzun metinlerden hızlı ve etkili özetler elde edin.
+              </p>
+            </div>
+            <div class="col-lg-4 col-sm-6 text-center features-icon-box">
+              <div class="text-center mb-4 text-primary">
+                <i class="icon-base ti tabler-message-circle icon-lg"></i>
+              </div>
+              <h5 class="mb-2">Etkileşimli Sohbet</h5>
+              <p class="features-icon-description">
+                Yüklediğiniz ses kayıtları ve PDF'ler hakkında sorular sorun, anında yanıtlar alın.
+              </p>
+            </div>
+            <div class="col-lg-4 col-sm-6 text-center features-icon-box">
+              <div class="text-center mb-4 text-primary">
+                <i class="icon-base ti tabler-list-details icon-lg"></i>
+              </div>
+              <h5 class="mb-2">Dosya Listeleme</h5>
+              <p class="features-icon-description">
+                Yüklediğiniz tüm ses kayıtlarını ve PDF dosyalarını düzenli bir şekilde listeleyin ve yönetin.
+              </p>
+            </div>
+            <div class="col-lg-4 col-sm-6 text-center features-icon-box">
+              <div class="text-center mb-4 text-primary">
+                <i class="icon-base ti tabler-user-cog icon-lg"></i>
+              </div>
+              <h5 class="mb-2">Profil Özelleştirme</h5>
+              <p class="features-icon-description">Kullanıcı profilinizi kişisel tercihlerinize göre düzenleyin ve yönetin.</p>
+            </div>
+            <div class="col-lg-4 col-sm-6 text-center features-icon-box">
+              <div class="text-center mb-4 text-primary">
+                <i class="icon-base ti tabler-chart-bar icon-lg"></i>
+              </div>
+              <h5 class="mb-2">Kullanım İstatistikleri</h5>
+              <p class="features-icon-description">
+                Yüklediğiniz ses kayıtları ve oluşturduğunuz özetlerle ilgili detaylı istatistikleri görüntüleyin.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Useful features: End -->
+
+      <!-- Real customers reviews: Start -->
+      <section id="landingReviews" class="section-py bg-body landing-reviews pb-0">
+        <!-- What people say slider: Start -->
+        <div class="container">
+          <div class="row align-items-center gx-0 gy-4 g-lg-5 mb-5 pb-md-5">
+            <div class="col-md-6 col-lg-5 col-xl-3">
+              <div class="mb-4">
+                <span class="badge bg-label-primary">Gerçek Kullanıcı Yorumları</span>
+              </div>
+              <h4 class="mb-1">
+                <span class="position-relative fw-extrabold z-1"
+                  >İnsanlar Ne Diyor
+                  <img
+                    src="static/assets/img/front-pages/icons/section-title-icon.png"
+                    alt="laptop şarj oluyor"
+                    class="section-title-img position-absolute object-fit-contain bottom-0 z-n1" />
+                </span>
+              </h4>
+              <p class="mb-5 mb-md-12">
+                Kullanıcıların deneyimleri<br class="d-none d-xl-block" />
+                hakkında ne söylediğini görün.
+              </p>
+              <div class="landing-reviews-btns">
+                <button id="reviews-previous-btn" class="btn btn-icon btn-label-primary reviews-btn me-3" type="button">
+                  <i class="icon-base ti tabler-chevron-left icon-md scaleX-n1-rtl"></i>
+                </button>
+                <button id="reviews-next-btn" class="btn btn-icon btn-label-primary reviews-btn" type="button">
+                  <i class="icon-base ti tabler-chevron-right icon-md scaleX-n1-rtl"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-7 col-xl-9">
+              <div class="swiper-reviews-carousel overflow-hidden">
+                <div class="swiper" id="swiper-reviews">
+                  <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                      <div class="card h-100">
+                        <div class="card-body text-body d-flex flex-column justify-content-between h-100">
+                          <div class="mb-4">
+                            <i class="icon-base ti tabler-brand-x icon-xl text-body"></i>
+                          </div>
+                          <p>
+                            “Bu yapay zeka özetleme aracı sayesinde toplantı notları çıkarmakla uğraşmıyorum. Ses kayıtlarımı yüklüyorum ve saniyeler içinde özetim hazır! Harika bir zaman tasarrufu.”
+                          </p>
+                          <div class="text-warning mb-4">
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                          </div>
+                          <div class="d-flex align-items-center">
+                            <div class="avatar me-3 avatar-sm">
+                              <span class="avatar-initial rounded-circle bg-label-primary"><i class="icon-base ti tabler-user-circle icon-lg"></i></span>
+                            </div>
+                            <div>
+                              <h6 class="mb-0">Ayşe Yılmaz</h6>
+                              <p class="small text-body-secondary mb-0">Proje Yöneticisi</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="swiper-slide">
+                      <div class="card h-100">
+                        <div class="card-body text-body d-flex flex-column justify-content-between h-100">
+                          <div class="mb-4">
+                             <i class="icon-base ti tabler-brand-facebook icon-xl text-body"></i>
+                          </div>
+                          <p>
+                            “PDF'lerimdeki uzun makaleleri okumak yerine özetlerini çıkarıyorum. Özellikle araştırma yaparken inanılmaz yardımcı oluyor. Sohbet özelliği de cabası!”
+                          </p>
+                          <div class="text-warning mb-4">
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star"></i>
+                          </div>
+                          <div class="d-flex align-items-center">
+                            <div class="avatar me-3 avatar-sm">
+                              <span class="avatar-initial rounded-circle bg-label-info"><i class="icon-base ti tabler-user-circle icon-lg"></i></span>
+                            </div>
+                            <div>
+                              <h6 class="mb-0">Mehmet Demir</h6>
+                              <p class="small text-body-secondary mb-0">Akademisyen</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="swiper-slide">
+                      <div class="card h-100">
+                        <div class="card-body text-body d-flex flex-column justify-content-between h-100">
+                          <div class="mb-4">
+                            <i class="icon-base ti tabler-brand-linkedin icon-xl text-body"></i>
+                          </div>
+                          <p>
+                            “Toplantı kayıtlarımızı ve dökümanlarımızı tek bir yerde tutup, onlarla sohbet edebilmek iş akışımızı çok hızlandırdı. Ekip olarak çok memnunuz.”
+                          </p>
+                          <div class="text-warning mb-4">
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-half-filled"></i>
+                          </div>
+                          <div class="d-flex align-items-center">
+                            <div class="avatar me-3 avatar-sm">
+                              <span class="avatar-initial rounded-circle bg-label-danger"><i class="icon-base ti tabler-user-circle icon-lg"></i></span>
+                            </div>
+                            <div>
+                              <h6 class="mb-0">Zeynep Kaya</h6>
+                              <p class="small text-body-secondary mb-0">Girişimci</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="swiper-slide">
+                      <div class="card h-100">
+                        <div class="card-body text-body d-flex flex-column justify-content-between h-100">
+                           <div class="mb-4">
+                            <i class="icon-base ti tabler-brand-instagram icon-xl text-body"></i>
+                          </div>
+                          <p>
+                            “Profilimi kişiselleştirme seçenekleri çok hoşuma gitti. Uygulamayı kendi tarzıma göre ayarlayabiliyorum. Ses ve PDF listeleme sayfaları da çok kullanışlı.”
+                          </p>
+                          <div class="text-warning mb-4">
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                          </div>
+                          <div class="d-flex align-items-center">
+                            <div class="avatar me-3 avatar-sm">
+                              <span class="avatar-initial rounded-circle bg-label-success"><i class="icon-base ti tabler-user-circle icon-lg"></i></span>
+                            </div>
+                            <div>
+                              <h6 class="mb-0">Ali Can</h6>
+                              <p class="small text-body-secondary mb-0">Öğrenci</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="swiper-slide">
+                      <div class="card h-100">
+                        <div class="card-body text-body d-flex flex-column justify-content-between h-100">
+                          <div class="mb-4">
+                            <i class="icon-base ti tabler-brand-youtube icon-xl text-body"></i>
+                          </div>
+                          <p>
+                            “Uzun zamandır böyle bir araç arıyordum. Hem ses kayıtlarımı hem de PDF'lerimi özetleyebiliyorum, hem de onlarla ilgili aklıma takılanları sorabiliyorum. Kesinlikle tavsiye ederim!”
+                          </p>
+                          <div class="text-warning mb-4">
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                            <i class="icon-base ti tabler-star-filled"></i>
+                          </div>
+                          <div class="d-flex align-items-center">
+                            <div class="avatar me-3 avatar-sm">
+                              <span class="avatar-initial rounded-circle bg-label-warning"><i class="icon-base ti tabler-user-circle icon-lg"></i></span>
+                            </div>
+                            <div>
+                              <h6 class="mb-0">Elif Naz</h6>
+                              <p class="small text-body-secondary mb-0">Serbest Çalışan</p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="swiper-button-next"></div>
+                  <div class="swiper-button-prev"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- What people say slider: End -->
+        <hr class="m-0 mt-6 mt-md-12" />
+      </section>
+      <!-- Real customers reviews: End -->
+
+      <!-- Our great team: Start -->
+      <section id="landingTeam" class="py-4 landing-team">
+        <div class="container">
+          <div class="text-center mb-4">
+            <span class="badge bg-label-primary">Ekibimiz</span>
+          </div>
+          <h4 class="text-center mb-1">
+            <span class="position-relative fw-extrabold z-1"
+              >Projenin
+              <img
+                src="static/assets/img/front-pages/icons/section-title-icon.png"
+                alt="ekip ikonu"
+                class="section-title-img position-absolute object-fit-contain bottom-0 z-n1" />
+            </span>
+            Arkadaşları
+          </h4>
+          <p class="text-center mb-md-5 pb-0 pb-xl-6">Bu harika arayüzlerin arkasında kimler var?</p>
+          <div class="row gy-6 mt-1 justify-content-center">
+            <div class="col-lg-3 col-md-6">
+              <div class="card mt-1 mt-lg-0 shadow-none">
+                <div
+                  class="bg-label-primary border border-bottom-0 border-label-primary position-relative team-image-box d-flex justify-content-center align-items-center" style="height: 300px;">
+                  <div class="animated-profile-frame primary-theme" style="width: 240px; height: 240px;"> 
+                    <img
+                      src="{{ url_for('static', filename='img/gelistiricibu.PNG') }}"
+                      class="profile-image-inside-frame"
+                      alt="Özge Siyavuş - Geliştirici"
+                      style="transform: scale(1.35) translateY(-28px);" />
+                  </div>
+                </div>
+                <div class="card-body border border-top-0 border-label-primary text-center">
+                  <h5 class="card-title mb-0">Özge Siyavuş</h5>
+                  <p class="text-body-secondary mb-0">Geliştirici</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+              <div class="card mt-3 mt-lg-0 shadow-none">
+                <div class="bg-label-info border border-bottom-0 border-label-info position-relative team-image-box d-flex justify-content-center align-items-center" style="height: 300px;">
+                  <div class="animated-profile-frame" style="width: 220px; height: 220px;">
+                    <img
+                      src="{{ url_for('static', filename='img/danisman.PNG') }}"
+                      class="profile-image-inside-frame"
+                      alt="Yeşim Dokuz - Danışman"
+                      style="transform: scale(1.1);" />
+                  </div>
+                </div>
+                <div class="card-body border border-top-0 border-label-info text-center">
+                  <h5 class="card-title mb-0">Yeşim Dokuz</h5>
+                  <p class="text-body-secondary mb-0">Danışman</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Our great team: End -->
+
+      <!-- Pricing plans: Start -->
+      <section id="landingPricing" class="section-py bg-body landing-pricing">
+        <div class="container">
+          <div class="text-center mb-4">
+            <span class="badge bg-label-primary">Ücretlendirme</span>
+          </div>
+          <h4 class="text-center mb-1">
+            <span class="position-relative fw-extrabold z-1"
+              >Tamamen Ücretsiz
+              <img
+                src="static/assets/img/front-pages/icons/section-title-icon.png"
+                alt="section title icon"
+                class="section-title-img position-absolute object-fit-contain bottom-0 z-n1" />
+            </span>
+            Kullanım
+          </h4>
+          <p class="text-center pb-2 mb-7">
+            Projemizin tüm özelliklerinden hiçbir ücret ödemeden faydalanabilirsiniz.<br />Hemen kayıt olun ve yapay zekanın gücünü keşfedin!
+          </p>
+          <div class="text-center mb-12">
+             <a href="{{ url_for('main.register') }}" class="btn btn-lg btn-primary">Hemen Başla</a>
+          </div>
+        </div>
+      </section>
+      <!-- Pricing plans: End -->
+
+      <!-- Fun facts: Start -->
+      <section id="landingFunFacts" class="section-py landing-fun-facts">
+        <div class="container">
+          <div class="row gy-6">
+            <div class="col-sm-6 col-lg-3">
+              <div class="card border border-primary shadow-none">
+                <div class="card-body text-center">
+                  <div class="mb-4 text-primary">
+                    <i class="icon-base ti tabler-users icon-lg"></i>
+                  </div>
+                  <h3 class="mb-0">{{ total_users if total_users is not none else '0' }}</h3>
+                  <p class="fw-medium mb-0">
+                    Toplam Kullanıcı<br />
+                    Sayısı
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card border border-success shadow-none">
+                <div class="card-body text-center">
+                  <div class="mb-4 text-success">
+                    <i class="icon-base ti tabler-microphone icon-lg"></i>
+                  </div>
+                  <h3 class="mb-0">{{ total_audio_files if total_audio_files is not none else '0' }}</h3>
+                  <p class="fw-medium mb-0">
+                    Toplam Ses<br />
+                    Kaydı
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card border border-info shadow-none">
+                <div class="card-body text-center">
+                  <div class="mb-4 text-info">
+                    <i class="icon-base ti tabler-file-text icon-lg"></i>
+                  </div>
+                  <h3 class="mb-0">{{ total_pdf_files if total_pdf_files is not none else '0' }}</h3>
+                  <p class="fw-medium mb-0">
+                    Toplam PDF<br />
+                    Özeti
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+              <div class="card border border-warning shadow-none">
+                <div class="card-body text-center">
+                  <div class="mb-4 text-warning">
+                    <i class="icon-base ti tabler-checks icon-lg"></i>
+                  </div>
+                  <h3 class="mb-0">{{ total_transactions if total_transactions is not none else '0' }}</h3>
+                  <p class="fw-medium mb-0">
+                    Tamamlanan<br />
+                    İşlem Sayısı
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Fun facts: End -->
+
+      <!-- FAQ: Start -->
+      <section id="landingFAQ" class="section-py bg-body landing-faq">
+        <div class="container">
+          <div class="text-center mb-4">
+            <span class="badge bg-label-primary">Sıkça Sorulan Sorular</span>
+          </div>
+          <h4 class="text-center mb-1">
+            Sıkça sorulan
+            <span class="position-relative fw-extrabold z-1"
+              >sorular
+              <img
+                src="static/assets/img/front-pages/icons/section-title-icon.png"
+                alt="laptop şarj oluyor"
+                class="section-title-img position-absolute object-fit-contain bottom-0 z-n1" />
+            </span>
+          </h4>
+          <p class="text-center mb-12 pb-md-4">
+            Sıkça sorulan sorulara göz atarak yaygın soruların yanıtlarını bulun.
+          </p>
+          <div class="row gy-12 align-items-center">
+            <div class="col-lg-5">
+              <div class="text-center">
+                <lottie-player
+                  src="static/img/soru.json"
+                  background="transparent"
+                  speed="1"
+                  style="width: 100%; height: auto; max-width: 450px; margin: auto; background-color: transparent !important;"
+                  loop
+                  autoplay></lottie-player>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="accordion" id="accordionExample">
+                <div class="card accordion-item">
+                  <h2 class="accordion-header" id="headingOne">
+                    <button
+                      type="button"
+                      class="accordion-button"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#accordionOne"
+                      aria-expanded="true"
+                      aria-controls="accordionOne">
+                      Hangi dosya formatlarını destekliyorsunuz?
+                    </button>
+                  </h2>
+
+                  <div id="accordionOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                      Şu anda ses kayıtları için MP3, WAV gibi yaygın formatları ve dökümanlar için PDF formatını destekliyoruz. Gelecekte daha fazla format eklemeyi planlıyoruz!
+                    </div>
+                  </div>
+                </div>
+                <div class="card accordion-item">
+                  <h2 class="accordion-header" id="headingTwo">
+                    <button
+                      type="button"
+                      class="accordion-button collapsed"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#accordionTwo"
+                      aria-expanded="false"
+                      aria-controls="accordionTwo">
+                      Özetlerin doğruluğu ne kadar iyi?
+                    </button>
+                  </h2>
+                  <div
+                    id="accordionTwo"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="headingTwo"
+                    data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                      Yapay zeka modelimiz, metinlerin ve ses kayıtlarının ana fikirlerini ve önemli noktalarını yüksek doğrulukla çıkarmak üzere eğitilmiştir. Ancak, her zaman en iyi sonucu almak için yüklediğiniz içeriğin kalitesinin iyi olmasına özen gösterin.
+                    </div>
+                  </div>
+                </div>
+                <div class="card accordion-item">
+                  <h2 class="accordion-header" id="headingThree">
+                    <button
+                      type="button"
+                      class="accordion-button collapsed"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#accordionThree"
+                      aria-expanded="false"
+                      aria-controls="accordionThree">
+                      Verilerim güvende mi?
+                    </button>
+                  </h2>
+                  <div
+                    id="accordionThree"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="headingThree"
+                    data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                      Evet, kullanıcı verilerinin güvenliği bizim için en önemli önceliktir. Yüklediğiniz tüm dosyalar ve oluşturulan özetler güvenli sunucularımızda saklanır ve gizlilik politikamıza uygun şekilde korunur.
+                    </div>
+                  </div>
+                </div>
+                <div class="card accordion-item">
+                  <h2 class="accordion-header" id="headingFour">
+                    <button
+                      type="button"
+                      class="accordion-button collapsed"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#accordionFour"
+                      aria-expanded="false"
+                      aria-controls="accordionFour">
+                      Sohbet özelliği nasıl çalışıyor?
+                    </button>
+                  </h2>
+                  <div
+                    id="accordionFour"
+                    class="accordion-collapse collapse"
+                    aria-labelledby="headingFour"
+                    data-bs-parent="#accordionExample">
+                    <div class="accordion-body">
+                      Yüklediğiniz ses kayıtları veya PDF'ler işlendikten sonra, bu içeriklerle ilgili sorular sorabileceğiniz bir sohbet arayüzü aktifleşir. Yapay zekamız, sorularınızı yanıtlamak için belgenin içeriğini kullanır.
+                    </div>
+                  </div>
+                </div>
+                <div class="card accordion-item">
+                  <h2 class="accordion-header" id="headingFive">
+                    <button
+                      type="button"
+                      class="accordion-button collapsed"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#accordionFive"
+                      aria-expanded="false"
+                    aria-controls="accordionFive">
+                    Ücretlendirme nasıl? Sistem ücretli mi?
+                  </button>
+                </h2>
+                <div
+                  id="accordionFive"
+                  class="accordion-collapse collapse"
+                  aria-labelledby="headingFive"
+                  data-bs-parent="#accordionExample">
+                  <div class="accordion-body">
+                    Harika haber! Projemizin tüm özelliklerinden tamamen ücretsiz olarak faydalanabilirsiniz. Herhangi bir abonelik planı veya ücretlendirme bulunmamaktadır. Hemen kayıt olup kullanmaya başlayın!
+                  </div>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- FAQ: End -->
+
+      <!-- CTA: Start -->
+      <section id="landingCTA" class="section-py landing-cta position-relative p-lg-0 pb-0">
+        <img
+          src="static/assets/img/front-pages/backgrounds/cta-bg-light.png"
+          class="position-absolute bottom-0 end-0 scaleX-n1-rtl h-100 w-100 z-n1"
+          alt="cta image"
+          data-app-light-img="front-pages/backgrounds/cta-bg-light.png"
+          data-app-dark-img="front-pages/backgrounds/cta-bg-dark.png" />
+        <div class="container">
+          <div class="row align-items-center gy-12">
+            <div class="col-lg-6 text-start text-sm-center text-lg-start">
+              <h4 class="cta-title text-primary fw-bold mb-1">SmartNotAI'yi Keşfetmeye Hazır Mısınız?</h4>
+              <h6 class="text-body mb-3">Hemen ücretsiz deneyin ve toplantılarınızı, dökümanlarınızı yapay zeka ile analiz edin!</h6>
+              <a href="{{ url_for('main.register') }}" class="btn btn-primary mt-4 ms-2">Hemen Başla</a>
+            </div>
+            <div class="col-lg-6 pt-lg-5 text-center text-lg-end">
+              <img
+                src="{{ url_for('static', filename='img/get.png') }}"
+                alt="SmartNotAI Kullanmaya Başla"
+                class="img-fluid mt-lg-4" style="max-width: 75%; height: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border-radius: 12px;" />
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- CTA: End -->
+
+      <!-- Contact Us: Start -->
+      <section id="landingContact" class="section-py bg-body landing-contact">
+        <div class="container">
+          <div class="text-center mb-4">
+            <span class="badge bg-label-primary">Bize Ulaşın</span>
+          </div>
+          <h4 class="text-center mb-1">
+            <span class="position-relative fw-extrabold z-1"
+              >Birlikte
+              <img
+                src="static/assets/img/front-pages/icons/section-title-icon.png"
+                alt="birlikte çalışalım ikonu"
+                class="section-title-img position-absolute object-fit-contain bottom-0 z-n1" />
+            </span>
+            çalışalım
+          </h4>
+          <p class="text-center mb-12 pb-md-4">Herhangi bir sorunuz veya öneriniz mi var? Bize yazın!</p>
+          <div class="row g-6">
+            <div class="col-lg-5">
+              <div class="contact-img-box position-relative border p-2 h-100">
+                <lottie-player
+                  src="static/img/destek.json"
+                  background="transparent"
+                  speed="1"
+                  style="width: 100%; height: auto; max-width: 450px; margin: auto;"
+                  loop
+                  autoplay></lottie-player>
+                <div class="p-4 pb-2">
+                  <div class="row g-4">
+                    <div class="col-md-6 col-lg-12 col-xl-6">
+                      <div class="d-flex align-items-center">
+                        <div class="badge bg-label-primary rounded p-1_5 me-3">
+                          <i class="icon-base ti tabler-mail icon-lg"></i>
+                        </div>
+                        <div>
+                          <p class="mb-0">E-posta</p>
+                          <h6 class="mb-0">
+                            <a href="mailto:ozgesyvs@gmail.com" class="text-heading">ozgesyvs@gmail.com</a>
+                          </h6>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6 col-lg-12 col-xl-6">
+                      <div class="d-flex align-items-center">
+                        <div class="badge bg-label-success rounded p-1_5 me-3">
+                          <i class="icon-base ti tabler-phone-call icon-lg"></i>
+                        </div>
+                        <div>
+                          <p class="mb-0">Telefon</p>
+                          <h6 class="mb-0"><a href="tel:+905539846281" class="text-heading">+90 0553 984 62 81</a></h6>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h4 class="mb-2">Mesaj Gönderin</h4>
+                  <p class="mb-6">
+                    Projemizle ilgili herhangi bir konuyu görüşmek, geri bildirimde bulunmak veya iş ortaklığı olanaklarını değerlendirmek isterseniz doğru yerdesiniz.
+                  </p>
+                  <form>
+                    <div class="row g-4">
+                      <div class="col-md-6">
+                        <label class="form-label" for="contact-form-fullname">Ad Soyad</label>
+                        <input type="text" class="form-control" id="contact-form-fullname" placeholder="Adınız Soyadınız" />
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label" for="contact-form-email">E-posta</label>
+                        <input
+                          type="text"
+                          id="contact-form-email"
+                          class="form-control"
+                          placeholder="ornek@mail.com" />
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label" for="contact-form-message">Mesajınız</label>
+                        <textarea
+                          id="contact-form-message"
+                          class="form-control"
+                          rows="7"
+                          placeholder="Mesajınızı buraya yazın"></textarea>
+                      </div>
+                      <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Gönder</button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- Contact Us: End -->
+    </div>
+
+    <!-- / Sections:End -->
+
+    <!-- Footer: Start -->
+    <footer class="landing-footer bg-body footer-text">
+      <div class="footer-top position-relative overflow-hidden z-1">
+        <img
+          src="static/assets/img/front-pages/backgrounds/footer-bg.png"
+          alt="footer bg"
+          class="footer-bg banner-bg-img z-n1" />
+        <div class="container">
+          <div class="row gx-0 gy-6 g-lg-10">
+            <div class="col-lg-5">
+              <a href="{{ url_for('main.index') }}" class="app-brand-link mb-6">
+                <lottie-player
+                  src="{{ url_for('static', filename='img/sitelogo.json') }}"
+                  background="transparent"
+                  speed="1"
+                  style="width: 50px; height: 50px;"
+                  loop
+                  autoplay></lottie-player>
+                <span class="app-brand-text demo footer-link smartnotai-animated fw-bold ms-2 ps-1">SmartNotAI</span>
+              </a>
+              <p class="footer-text footer-logo-description mb-6">
+                Toplantılarınızı ve dökümanlarınızı yapay zeka ile analiz edin, özetleyin ve interaktif sohbetler gerçekleştirin.
+              </p>
+              <!-- <form class="footer-form">
+                <label for="footer-email" class="small">Subscribe to newsletter</label>
+                <div class="d-flex mt-1">
+                  <input
+                    type="email"
+                    class="form-control rounded-0 rounded-start-bottom rounded-start-top"
+                    id="footer-email"
+                    placeholder="Your email" />
+                  <button
+                    type="submit"
+                    class="btn btn-primary shadow-none rounded-0 rounded-end-bottom rounded-end-top">
+                    Subscribe
+                  </button>
+                </div>
+              </form> -->
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+              <h6 class="footer-title mb-6">Hızlı Erişim</h6>
+              <ul class="list-unstyled">
+                <li class="mb-4">
+                  <a href="#landingHero" class="footer-link">Ana Sayfa</a>
+                </li>
+                <li class="mb-4">
+                  <a href="#landingFeatures" class="footer-link">Özellikler</a>
+                </li>
+                <li class="mb-4">
+                  <a href="#landingTeam" class="footer-link">Ekibimiz</a>
+                </li>
+                <li class="mb-4">
+                  <a href="#landingFAQ" class="footer-link">SSS</a>
+                </li>
+                <li class="mb-4">
+                  <a href="#landingContact" class="footer-link">Bize Ulaşın</a>
+                </li>
+              </ul>
+            </div>
+            <div class="col-lg-2 col-md-4 col-sm-6">
+              <h6 class="footer-title mb-6">Sayfalar</h6>
+              <ul class="list-unstyled">
+                <li class="mb-4">
+                  <a href="{{ url_for('main.login') }}" class="footer-link">Giriş Yap</a>
+                </li>
+                <li class="mb-4">
+                  <a href="{{ url_for('main.register') }}" class="footer-link">Kayıt Ol</a>
+                </li>
+                <li class="mb-4">
+                  <a href="{{ url_for('main.profile') }}" class="footer-link">Profilim</a>
+                </li>
+              </ul>
+            </div>
+            <div class="col-lg-3 col-md-4">
+              <h6 class="footer-title mb-6">Mobil Uygulamalarımız</h6>
+              <p class="footer-text">Çok yakında Apple Store ve Google Play Store'da!</p>
+              <!-- <a href="javascript:void(0);" class="d-block mb-4"
+                ><img src="static/assets/img/front-pages/landing-page/apple-icon.png" alt="apple icon"
+              /></a>
+              <a href="javascript:void(0);" class="d-block"
+                ><img src="static/assets/img/front-pages/landing-page/google-play-icon.png" alt="google play icon"
+              /></a> -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom py-3 py-md-5">
+        <div
+          class="container d-flex flex-wrap justify-content-between flex-md-row flex-column text-center text-md-start">
+          <div class="mb-2 mb-md-0">
+            <span class="footer-bottom-text">
+              ©
+              <script>
+                document.write(new Date().getFullYear());
+              </script>
+              <a href="{{ url_for('main.index') }}" class="fw-medium text-white">SmartNotAI</a>. Tüm Hakları Saklıdır.
+            </span>
+          </div>
+          <div>
+            <a href="https://github.com/ozgesyvs/meeting-summarization-on-web" class="me-1 text-white" target="_blank">
+              <i class="icon-base ti tabler-brand-github icon-sm"></i>
+            </a>
+            <a href="mailto:ozgesyvs@gmail.com" class="text-white" target="_blank">
+              <i class="icon-base ti tabler-mail icon-sm"></i>
+            </a>
+            <!-- Add other social media links if needed -->
+          </div>
+        </div>
+      </div>
+    </footer>
+    <!-- Footer: End -->
+
+    <!-- Core JS -->
+    <!-- build:js assets/vendor/js/theme.js -->
+
+    <script src="static/assets/vendor/libs/popper/popper.js"></script>
+    <script src="static/assets/vendor/js/bootstrap.js"></script>
+    <script src="static/assets/vendor/libs/node-waves/node-waves.js"></script>
+
+    <script src="static/assets/vendor/libs/@algolia/autocomplete-js.js"></script>
+
+    <!-- endbuild -->
+
+    <!-- Vendors JS -->
+    <script src="static/assets/vendor/libs/nouislider/nouislider.js"></script>
+    <script src="static/assets/vendor/libs/swiper/swiper.js"></script>
+
+    <!-- Main JS -->
+
+    <script src="static/assets/js/front-main.js"></script>
+
+    <!-- Page JS -->
+    <script src="static/assets/js/front-page-landing.js"></script>
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  </body>
+</html>

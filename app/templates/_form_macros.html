@@ -1,0 +1,84 @@
+{% macro render_field_with_errors(field, input_class="", wrapper_class="mb-3", placeholder="", type_override=none, id=none, accept=none) %}
+  <div class="{{ wrapper_class }}">
+    {% if field.label %}
+      {{ field.label(class="form-label") }}
+    {% endif %}
+    {% set field_type = type_override if type_override else field.type %}
+    {% set current_input_class = "form-control " + input_class %}
+    {% if field_type == 'SelectField' %}
+      {% set current_input_class = "form-select " + input_class %}
+    {% endif %}
+
+    {{ field(class=current_input_class.strip(), placeholder=placeholder if placeholder else field.label.text if field.label else "", id=id if id else field.id, accept=accept) }}
+
+    {% if field.errors %}
+      <div class="invalid-feedback d-block">
+        {% for error in field.errors %}
+          <span>{{ error }}</span><br>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro render_field_no_label(field, input_class="", wrapper_class="mb-3", placeholder="", type_override=none, id=none, accept=none) %}
+  <div class="{{ wrapper_class }}">
+    {% set field_type = type_override if type_override else field.type %}
+    {% set current_input_class = "form-control " + input_class %}
+    {% if field_type == 'SelectField' %}
+      {% set current_input_class = "form-select " + input_class %}
+    {% endif %}
+
+    {{ field(class=current_input_class.strip(), placeholder=placeholder if placeholder else "", id=id if id else field.id, accept=accept) }}
+
+    {% if field.errors %}
+      <div class="invalid-feedback d-block">
+        {% for error in field.errors %}
+          <span>{{ error }}</span><br>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro render_floating_form_field(field, id="", input_class="", placeholder="", wrapper_class="form-floating mb-4") %}
+<div class="{{ wrapper_class.strip() }}">
+  {{ field(class=("form-control " + input_class).strip(), id=id, placeholder=placeholder) }}
+  {% if field.label %}
+    {{ field.label(for=id if id else field.id) }}
+  {% endif %}
+  {% if field.errors %}
+    <div class="invalid-feedback d-block">
+      {% for error in field.errors %}
+        <span>{{ error }}</span><br>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro render_submit_field(field, btn_class="btn-primary", wrapper_class="", id=none) %}
+  {% if wrapper_class %}
+  <div class="{{ wrapper_class.strip() }}">
+  {% endif %}
+    {{ field(class=("btn " + btn_class).strip(), id=id if id else field.id) }}
+  {% if wrapper_class %}
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro render_boolean_field(field, input_class="", wrapper_class="mb-3 form-check", id=none) %}
+<div class="{{ wrapper_class.strip() }}">
+    {{ field(class=("form-check-input " + input_class).strip(), id=id if id else field.id) }}
+    {% if field.label %}
+      {{ field.label(class="form-check-label") }}
+    {% endif %}
+    {% if field.errors %}
+        <div class="invalid-feedback d-block">
+            {% for error in field.errors %}
+                <span>{{ error }}</span><br>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endmacro %}

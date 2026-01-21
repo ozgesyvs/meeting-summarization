@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/edit_profile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/select2/select2.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/@form-validation/form-validation.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/animate-css/animate.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/sweetalert2/sweetalert2.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="vanta-bg-container"></div>
+<div class="edit-profile-content-wrapper"> {# Wrapper for z-index stacking #}
+  <div class="row justify-content-center">
+    <div class="col-lg-12 col-xl-10"> {# MODIFIED: Overall card width increased #}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show mb-4 animate__animated animate__fadeIn" role="alert">
+        <div class="d-flex">
+          {% if category == 'success' %}
+          <i class="ti tabler-circle-check me-2"></i>
+          {% elif category == 'danger' %}
+          <i class="ti tabler-alert-circle me-2"></i>
+          {% elif category == 'warning' %}
+          <i class="ti tabler-alert-triangle me-2"></i>
+          {% else %}
+          <i class="ti tabler-info-circle me-2"></i>
+          {% endif %}
+          <div>{{ message }}</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+    
+    <div class="card mb-4 animate__animated animate__fadeIn">
+      <!-- Account Header -->
+      <div class="card-body">
+        {# Removed profile-title-container and its content #}
+        
+        <div class="profile-details-layout d-flex flex-column flex-md-row align-items-center align-items-md-start gap-3 gap-md-4 mb-4">
+          <!-- Avatar Section -->
+          <div class="profile-avatar-section flex-shrink-0 text-center">
+            <div class="position-relative profile-avatar-container d-inline-block">
+              <img
+                src="{{ url_for('static', filename=current_user.photo) }}"
+                alt="kullanıcı-avatarı"
+                class="d-block rounded-circle" 
+                width="140"
+                height="140"
+                style="object-fit: cover;"
+                onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/avatar.png') }}';"
+                id="uploadedAvatar" />
+              <div class="position-absolute bottom-0 end-0">
+                <label for="upload" class="btn btn-primary btn-sm rounded-circle p-2 shadow" style="width: 36px; height: 36px; display:flex; align-items:center; justify-content:center;">
+                  <i class="ti tabler-camera fs-4"></i>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Info, Buttons, and File Type Wrapper -->
+          <div class="profile-main-content-column d-flex flex-column align-items-center align-items-md-start flex-grow-1" style="margin-top: 30px;">
+            <!-- User Info -->
+            <div class="profile-user-info text-center text-md-start">
+              <h5 class="mb-0">{{ current_user.name }} {{ current_user.surname }}</h5>
+              <p class="text-muted mb-2">@{{ current_user.username }}</p>
+            </div>
+
+            <!-- Buttons -->
+            <div class="profile-buttons-group d-flex flex-column gap-2 align-items-stretch align-items-md-start">
+              <label for="upload" class="btn btn-primary hover-lift btn-upload-photo">
+                <i class="ti tabler-upload me-1"></i>
+                <span>Yeni fotoğraf yükle</span>
+              </label>
+              <button type="button" class="btn btn-label-secondary account-image-reset hover-lift btn-reset-photo" onclick="resetImage()">
+                <i class="ti tabler-refresh me-1"></i>
+                <span>Sıfırla</span>
+              </button>
+            </div>
+            
+            <!-- File Type Info & Errors -->
+            <div class="mt-2 text-center text-md-start">
+                <div class="text-muted fs-sm">JPG, GIF veya PNG. Maksimum 800K</div>
+                {% for error in edit_form.photo.errors %}
+                  <div class="text-danger mt-1" style="font-size: 0.8rem;">{{ error }}</div>
+                {% endfor %}
+            </div>
+          </div>
+          
+          <!-- Lottie Animation -->
+          <div class="profile-lottie-animation-container mt-3 mt-md-0 align-self-md-center" style="position: relative; left: 170px; bottom: 30px;">
+            <lottie-player src="{{ url_for('static', filename='img/profilanimasyon.json') }}" background="transparent" speed="1" style="width: 250px; height: 250px;" loop autoplay></lottie-player> {# Increased size #}
+          </div>
+        </div>
+      </div>
+      <hr class="my-0">
+      
+      <!-- NEW WRAPPER for form and SVG -->
+      <div class="profile-card-content-wrapper">
+        <!-- Account Settings Form -->
+        <div class="profile-form-container">
+          <form method="POST" enctype="multipart/form-data" id="profileForm">
+            {{ edit_form.hidden_tag() }}
+            {{ edit_form.photo(class="account-file-input", id="upload", hidden=True, accept="image/png, image/jpeg") }}
+            
+            <div class="row g-4">
+              <div class="col-md-6 form-group">
+                <label for="firstName" class="form-label">
+                  <i class="ti tabler-user me-1 text-primary"></i>
+                  Ad
+                </label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="ti tabler-user"></i></span>
+                  {{ edit_form.name(
+                      class="form-control" + (" is-invalid" if edit_form.name.errors else (" is-valid" if edit_form.name.data and not edit_form.name.errors and edit_form.is_submitted() else "")),
+                      id="firstName", placeholder="Ad"
+                  ) }}
+                </div>
+                {% for error in edit_form.name.errors %}
+                  <div class="text-danger mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+              
+              <div class="col-md-6 form-group">
+                <label for="lastName" class="form-label">
+                  <i class="ti tabler-user me-1 text-primary"></i>
+                  Soyad
+                </label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="ti tabler-users"></i></span>
+                  {{ edit_form.surname(
+                      class="form-control" + (" is-invalid" if edit_form.surname.errors else (" is-valid" if edit_form.surname.data and not edit_form.surname.errors and edit_form.is_submitted() else "")),
+                      id="lastName", placeholder="Soyad"
+                  ) }}
+                </div>
+                {% for error in edit_form.surname.errors %}
+                  <div class="text-danger mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+              
+              <div class="col-md-6 form-group">
+                <label for="email" class="form-label">
+                  <i class="ti tabler-mail me-1 text-primary"></i>
+                  E-posta
+                </label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="ti tabler-mail"></i></span>
+                  {{ edit_form.email(
+                      class="form-control" + (" is-invalid" if edit_form.email.errors else (" is-valid" if edit_form.email.data and not edit_form.email.errors and edit_form.is_submitted() else "")),
+                      id="email", placeholder="ornek@email.com", readonly=True
+                  ) }}
+                </div>
+                {% for error in edit_form.email.errors %}
+                  <div class="text-danger mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+              
+              <div class="col-md-6 form-group">
+                <label for="username" class="form-label">
+                  <i class="ti tabler-at me-1 text-primary"></i>
+                  Kullanıcı Adı
+                </label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="ti tabler-at"></i></span>
+                  {{ edit_form.username(
+                      class="form-control" + (" is-invalid" if edit_form.username.errors else (" is-valid" if edit_form.username.data and not edit_form.username.errors and edit_form.is_submitted() else "")),
+                      id="username", placeholder="kullanici_adi"
+                  ) }}
+                </div>
+                {% for error in edit_form.username.errors %}
+                  <div class="text-danger mt-1">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+            
+            <div class="mt-4 text-end">
+              <button type="submit" class="btn btn-primary me-2 hover-lift">
+                <i class="ti tabler-device-floppy me-1"></i>
+                {{ edit_form.submit.label.text }}
+              </button>
+              <button type="reset" class="btn btn-label-secondary hover-lift">
+                <i class="ti tabler-x me-1"></i>
+                İptal
+              </button>
+            </div>
+          </form>
+        </div> <!-- /Account Settings Form -->
+        
+        <!-- SVG Illustration (Right Side) -->
+        <div class="profile-svg-container">
+          <img src="{{ url_for('static', filename='img/profilanimasyon.svg') }}" alt="Profil İllüstrasyonu" id="profile-svg-illustration-inline">
+        </div>
+      </div> <!-- END profile-card-content-wrapper -->
+    </div> <!-- This closes the first card -->
+
+    <!-- Delete Account Card -->
+    <div class="card animate__animated animate__fadeIn delete-account-card" style="animation-delay: 0.2s">
+      <h5 class="card-header text-center"> 
+        <div>
+          <i class="ti tabler-trash text-danger me-2"></i>
+          Hesabı Sil
+        </div>
+      </h5>
+      <div class="card-body delete-card-body-flex">
+        <div class="delete-form-container">
+          <div class="mb-3 col-12 mb-0"> 
+            <div class="alert alert-warning delete-warning-alert">
+              <div class="d-flex">
+                <i class="ti tabler-alert-triangle fs-5 me-2"></i>
+                <div>
+                  <h5 class="alert-heading mb-1 delete-warning-title">Hesabınızı silmek istediğinizden emin misiniz?</h5>
+                  <p class="mb-0">Hesabınızı sildikten sonra geri dönüş olmayacaktır. Lütfen emin olun.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <form id="formAccountDeactivation" method="post" action="{{ url_for('main.delete_account') }}">
+            {{ delete_form.hidden_tag() }}
+            <div class="form-check my-3">
+              {{ delete_form.confirm(class="form-check-input", id="accountActivation") }}
+              <label class="form-check-label" for="accountActivation">
+                {{ delete_form.confirm.label.text }}
+              </label>
+            </div>
+            <button type="submit" class="btn btn-danger deactivate-account" disabled>
+              <i class="ti tabler-trash me-1"></i>
+              {{ delete_form.submit.label.text }}
+            </button>
+          </form>
+        </div>
+        <div class="delete-lottie-container">
+          <lottie-player id="lottie-delete-icon" src="{{ url_for('static', filename='img/hesapsil.json') }}" background="transparent" speed="1" loop autoplay></lottie-player>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    </div>
+  </div>
+</div>
+</div> {# End of edit-profile-content-wrapper #}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/edit_profile.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/vendor/libs/select2/select2.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/vendor/libs/@form-validation/popular.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/vendor/libs/@form-validation/bootstrap5.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/vendor/libs/@form-validation/auto-focus.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/vendor/libs/cleave-zen/cleave-zen.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/vendor/libs/sweetalert2/sweetalert2.js') }}"></script>
+<script src="{{ url_for('static', filename='assets/js/pages-account-settings-account.js') }}"></script>
+
+{# Lottie Player CDN #}
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+{# Vanta JS CDNs #}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const vantaContainer = document.getElementById('vanta-bg-container');
+    let vantaEffect = null;
+
+    function initVanta() {
+        if (vantaEffect) {
+            vantaEffect.destroy();
+        }
+        if (!vantaContainer || typeof VANTA === 'undefined' || typeof VANTA.FOG === 'undefined') {
+            console.warn("Vanta container or VANTA.FOG not found. Skipping initialization.");
+            return;
+        }
+
+        const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        const vantaOptions = {
+            el: "#vanta-bg-container",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, 
+            midtoneColor:   isDarkMode ? 0x4338ca : 0xc7d2fe, 
+            lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, 
+            baseColor:      isDarkMode ? 0x1e1b4b : 0xf8f9fe, 
+            blurFactor: 0.40, 
+            speed: 2.20,      
+            zoom: 0.85,       
+            backgroundAlpha: 1
+        };
+        try {
+            vantaEffect = VANTA.FOG(vantaOptions);
+        } catch (e) {
+            console.error("Vanta FOG initialization failed:", e);
+            if (vantaContainer) vantaContainer.style.backgroundColor = vantaOptions.baseColor; // Fallback
+        }
+    }
+    initVanta(); 
+
+    const themeObserver = new MutationObserver(mutations => {
+        mutations.forEach(mutation => {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') {
+                initVanta();
+            }
+        });
+    });
+    if (vantaContainer) {
+      themeObserver.observe(document.documentElement, { attributes: true });
+    }
+
+    // Form validation için CSS sınıfları - BU BLOK KALDIRILDI
+    
+    // Delete account checkbox kontrolü
+    const chk = document.getElementById('accountActivation');
+    const btn = document.querySelector('.deactivate-account');
+    chk.addEventListener('change', () => {
+      btn.disabled = !chk.checked;
+      if (chk.checked) {
+        btn.classList.add('btn-pulse');
+      } else {
+        btn.classList.remove('btn-pulse');
+      }
+    });
+    
+    // Profil resmi önizleme
+    const photoInput = document.getElementById('upload');
+    const uploadedAvatar = document.getElementById('uploadedAvatar');
+    const originalSrc = uploadedAvatar.src;
+    
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          uploadedAvatar.classList.add('avatar-preview-animation');
+          uploadedAvatar.src = e.target.result;
+          
+          // Animasyonu bir kere oynatıp temizle
+          setTimeout(() => {
+            uploadedAvatar.classList.remove('avatar-preview-animation');
+          }, 1000);
+          
+          // Fotoğraf değiştirildiğinde bildirim gösterme
+          Swal.fire({
+            position: 'top-end',
+            icon: 'success',
+            title: 'Fotoğraf önizlemesi güncellendi',
+            showConfirmButton: false,
+            timer: 1500,
+            toast: true,
+            timerProgressBar: true,
+            showClass: {
+              popup: 'animate__animated animate__fadeInRight animate__faster'
+            },
+            hideClass: {
+              popup: 'animate__animated animate__fadeOutRight animate__faster'
+            },
+            customClass: {
+                popup: 'rounded-3 shadow-sm' // Added shadow-sm for subtle depth
+            }
+          });
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+    
+    // Profil resmi sıfırlama fonksiyonu
+    window.resetImage = () => {
+      uploadedAvatar.classList.add('avatar-preview-animation');
+      uploadedAvatar.src = originalSrc;
+      document.getElementById('upload').value = '';
+      
+      setTimeout(() => {
+        uploadedAvatar.classList.remove('avatar-preview-animation');
+      }, 1000);
+      
+      // Bildirim gösterme
+      Swal.fire({
+        position: 'top-end',
+        icon: 'info',
+        title: 'Fotoğraf sıfırlandı',
+        showConfirmButton: false,
+        timer: 1500,
+        toast: true,
+        timerProgressBar: true,
+        showClass: {
+          popup: 'animate__animated animate__fadeInRight animate__faster'
+        },
+        hideClass: {
+          popup: 'animate__animated animate__fadeOutRight animate__faster'
+        },
+        customClass: {
+            popup: 'rounded-3 shadow-sm' // Added shadow-sm for subtle depth
+        }
+      });
+    };
+    
+    // Form gönderilmeden önce animasyon ve onay 
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      Swal.fire({
+        title: 'Profil Güncelleme Onayı',
+        text: "Yapılan değişiklikleri kaydetmek istediğinizden emin misiniz?",
+        icon: 'question',
+        // iconHtml: '<i class="ti tabler-help-hexagon fs-1 text-primary mb-3 d-block"></i>', // Example for custom icon
+        showCancelButton: true,
+        confirmButtonText: '<i class="ti tabler-device-floppy me-1"></i>Evet, Kaydet!',
+        cancelButtonText: '<i class="ti tabler-arrow-left me-1"></i>İptal',
+        customClass: {
+          popup: 'rounded-3 shadow-lg border-0',
+          header: 'pt-4', // Add some padding to the header area
+          title: 'mb-2', // Add some margin below the title
+          confirmButton: 'btn btn-primary hover-lift',
+          cancelButton: 'btn btn-outline-secondary hover-lift ms-2' // ms-2 for margin start
+        },
+        buttonsStyling: false, // Crucial for custom button classes to work
+        showClass: {
+            popup: 'animate__animated animate__fadeInUp animate__faster'
+        },
+        hideClass: {
+            popup: 'animate__animated animate__fadeOutDown animate__faster'
+        },
+        focusConfirm: false // Optional: prevent auto-focus on confirm button
+      }).then((result) => {
+        if (result.isConfirmed) {
+          this.submit();
+        }
+      });
+    });
+    
+    // Form için güzel animasyonlar
+    const formGroups = document.querySelectorAll('.form-group');
+    formGroups.forEach((group, index) => {
+      group.style.opacity = '0';
+      group.style.transform = 'translateY(20px)';
+      group.style.transition = 'all 0.3s ease';
+      group.style.transitionDelay = `${index * 0.1}s`;
+      
+      setTimeout(() => {
+        group.style.opacity = '1';
+        group.style.transform = 'translateY(0)';
+      }, 100);
+    });
+    
+    // Silme formuna onay animasyonu
+    document.getElementById('formAccountDeactivation').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      Swal.fire({
+        title: 'Hesabı Silme Onayı',
+        text: "Bu işlem geri alınamaz. Hesabınızı kalıcı olarak silmek istediğinizden emin misiniz?",
+        icon: 'warning',
+        // iconHtml: '<i class="ti tabler-alert-triangle fs-1 text-danger mb-3 d-block"></i>', // Example for custom icon
+        showCancelButton: true,
+        confirmButtonText: '<i class="ti tabler-trash me-1"></i>Evet, Hesabımı Sil!',
+        cancelButtonText: '<i class="ti tabler-ban me-1"></i>Vazgeç',
+        customClass: {
+          popup: 'rounded-3 shadow-lg border-0',
+          header: 'pt-4',
+          title: 'mb-2 text-danger', // Make title text red for emphasis
+          confirmButton: 'btn btn-danger hover-lift',
+          cancelButton: 'btn btn-secondary hover-lift ms-2' // Using solid secondary for cancel
+        },
+        buttonsStyling: false,
+        showClass: {
+            popup: 'animate__animated animate__fadeInUp animate__faster'
+        },
+        hideClass: {
+            popup: 'animate__animated animate__fadeOutDown animate__faster'
+        },
+        focusCancel: true // Focus the cancel button by default for destructive actions
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Swal.fire({
+            title: 'İşlem Sürüyor...',
+            text: 'Hesabınız siliniyor, lütfen bekleyin.',
+            icon: 'info', // Using 'info' as it's a process
+            allowOutsideClick: false, // Prevent closing while processing
+            allowEscapeKey: false,    // Prevent closing while processing
+            showConfirmButton: false, // No confirm button needed for a loader
+            timerProgressBar: true,   // Show progress
+            customClass: {
+                popup: 'rounded-3 shadow-lg border-0',
+                header: 'pt-4',
+                title: 'mb-2',
+            },
+            willOpen: () => {
+                Swal.showLoading(); // Show SweetAlert2's built-in loader icon
+                // Submit the form after a short delay to allow the modal to be seen
+                // and the loader to animate.
+                setTimeout(() => {
+                    document.getElementById('formAccountDeactivation').submit();
+                }, 1500); // Adjust delay as needed (e.g., 1000-2000ms)
+            }
+          });
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

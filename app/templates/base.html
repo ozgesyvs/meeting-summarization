@@ -1,0 +1,194 @@
+<!doctype html>
+<html
+  lang="en"
+  class="layout-navbar-fixed layout-menu-fixed layout-compact"
+  dir="ltr"
+  data-skin="default"
+  data-assets-path="{{ url_for('static', filename='assets/') }}"
+  data-template="vertical-menu-template-no-customizer"
+  data-bs-theme="light"
+>
+  <head>
+    <script>
+      (function() {
+        const savedTheme = localStorage.getItem('site-theme') || 'light'; // Varsayılan tema 'light'
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+      })();
+    </script>
+    <!-- Required meta tags -->
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <title>{% block title %}My Summarization App{% endblock %}</title>
+    <meta name="description" content="" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='assets/img/favicon/favicon.ico') }}" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/fonts/iconify-icons.css') }}" />
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/node-waves/node-waves.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/css/core.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/css/demo.css') }}" />
+
+    <!-- Vendors CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/apex-charts/apex-charts.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/swiper/swiper.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/fonts/flag-icons.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/css/pages/cards-advance.css') }}" />
+
+    <!-- Helpers -->
+    <script src="{{ url_for('static', filename='assets/vendor/js/helpers.js') }}"></script>
+
+  
+    <!-- Template customizer & Theme config files MUST be included after core stylesheets and helpers.js in the <head> section -->
+    <script src="{{ url_for('static', filename='assets/js/config.js') }}"></script>
+
+    {# Vanta.js Dependencies #}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanta/0.5.24/vanta.fog.min.js"></script> {# Added Vanta Fog #}
+    {# Lottie Player #}
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script> {# Added Bodymovin for lottie.loadAnimation #}
+    {% block extra_head %}{% endblock %}
+  </head>
+
+  <body {% if request.endpoint == 'main.change_password' %}class="change-password-page-body"{% endif %}>
+    <div id="vanta-fog-bg" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;"></div>
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        
+        <!-- ============================= -->
+        <!--    THEME’S LEFT SIDEBAR     -->
+        <!-- ============================= -->
+        {% include 'partials/left_side_menu.html' %}
+        <!-- / Menu -->
+
+        <div class="menu-mobile-toggler d-xl-none rounded-1">
+          <!-- ... -->
+        </div>
+        <!-- / Menu -->
+
+        <!-- Layout container -->
+        <div class="layout-page">
+
+          <!-- ============================= -->
+          <!--       THEME’S TOP NAV       -->
+          <!-- ============================= -->
+          {% include 'partials/navbar.html' %}
+          <!-- / Navbar -->
+
+          <!-- Content wrapper -->
+          <div class="content-wrapper">
+            <!-- Content -->
+            <div class="container-fluid flex-grow-1 container-p-y">
+              {% block content %}{% endblock content %}
+            </div>
+            <!-- / Content -->
+
+            <!-- ============================= -->
+            <!--         THEME FOOTER         -->
+            <!-- ============================= -->
+            <footer class="content-footer footer bg-footer-theme">
+              <!-- ... your theme’s footer code ... -->
+            </footer>
+            <!-- / Footer -->
+
+            <div class="content-backdrop fade"></div>
+          </div>
+          <!-- Content wrapper -->
+
+        </div>
+        <!-- / Layout page -->
+      </div>
+
+      <!-- Overlay -->
+      <div class="layout-overlay layout-menu-toggle"></div>
+
+      <!-- Drag Target Area -->
+      <div class="drag-target"></div>
+    </div>
+    <!-- / Layout wrapper -->
+
+    <!-- Core JS -->
+    <script src="{{ url_for('static', filename='assets/vendor/libs/jquery/jquery.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/popper/popper.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/js/bootstrap.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/node-waves/node-waves.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/@algolia/autocomplete-js.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/hammer/hammer.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/i18n/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/js/menu.js') }}"></script>
+
+    <!-- Vendors JS -->
+    <script src="{{ url_for('static', filename='assets/vendor/libs/moment/moment.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/apex-charts/apexcharts.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/swiper/swiper.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js') }}"></script>
+
+    <!-- Main JS -->
+    <script src="{{ url_for('static', filename='assets/js/main.js') }}"></script>
+
+    <!-- Page JS -->
+    <script src="{{ url_for('static', filename='assets/js/dashboards-analytics.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme-switcher.js') }}"></script>
+
+
+      
+    {% block extra_scripts %}{% endblock %}
+    
+    <script>
+                const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+
+      document.addEventListener('DOMContentLoaded', function() {
+        if (typeof VANTA !== 'undefined' && document.getElementById('vanta-fog-bg')) {
+          VANTA.FOG({
+            el: "#vanta-fog-bg",
+              mouseControls: true,
+              touchControls: true,
+              gyroControls: false,
+              minHeight: 200.00,
+              minWidth: 200.00,
+              // Vanta colors for "perfect" ambiance - refined balance
+              highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, // Dark: Indigo, Light: Soft Indigo
+              midtoneColor:   isDarkMode ? 0x4338ca : 0xc7d2fe, // Dark: Deeper Indigo, Light: Pale Lavender
+              lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, // Dark: Darkest Indigo, Light: Very Pale Blue/Lavender
+              baseColor:      isDarkMode ? 0x1e1b4b : 0xf8f9fe, // Dark: Very Dark Indigo/Blue, Light: Almost White (cool tint)
+              blurFactor: 0.40, 
+              speed: 2.6,      
+              zoom: 0.95,       
+              backgroundAlpha: 1 // Let Vanta control the background
+          });
+        }
+
+        // Adjust layout wrapper/page if Vanta is active on specific pages like change_password
+        if (document.body.classList.contains('change-password-page-body')) {
+            const layoutWrapper = document.querySelector('.layout-wrapper');
+            if (layoutWrapper) {
+                // Ensure content is above the fixed Vanta background
+                // layoutWrapper.style.position = 'relative'; // Or 'absolute' depending on structure
+                // layoutWrapper.style.zIndex = '1';
+                // The body itself is flex, so wrapper might not need specific z-index if body is transparent
+            }
+        }
+      });
+    </script>
+
+  </body>
+</html>
+
+  </body>
+</html>

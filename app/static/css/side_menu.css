@@ -1,0 +1,423 @@
+/* SmartNotAI Side Menu Styling */
+.layout-menu {
+  transition: all 0.3s ease;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.03), transparent);
+}
+
+/* Add a subtle pattern overlay */
+.layout-menu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23000000' fill-opacity='0.03' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='1'/%3E%3Ccircle cx='13' cy='13' r='1'/%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.5;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Brand styling */
+.app-brand {
+  padding: 1.5rem 1.5rem 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-brand-link {
+  display: flex;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.app-brand-logo {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.app-brand-logo img {
+  transition: transform 0.5s ease;
+}
+
+.app-brand-link:hover .app-brand-logo img {
+  transform: rotate(360deg);
+}
+
+.app-brand-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  background: linear-gradient(45deg, var(--bs-primary), var(--bs-info));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: all 0.3s ease;
+}
+
+/* Menu items styling */
+.menu-inner {
+  padding: 0.5rem 0;
+  position: relative;
+  z-index: 1;
+}
+
+.menu-item {
+  position: relative;
+  margin: 0.25rem 0;
+  transition: all 0.3s ease;
+}
+
+.menu-link {
+  border-radius: 0.375rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  margin: 0 0.75rem;
+}
+
+.menu-link:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--bs-primary-bg-subtle), transparent);
+  transition: width 0.3s ease;
+  opacity: 0.5;
+  z-index: 0;
+}
+
+.menu-link:hover:before {
+  width: 100%;
+}
+
+.menu-icon {
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+  color: var(--bs-primary);
+  opacity: 0.8;
+  filter: drop-shadow(0 0 2px rgba(var(--bs-primary-rgb), 0.2));
+}
+
+.menu-link:hover .menu-icon {
+  transform: translateX(3px);
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(var(--bs-primary-rgb), 0.4));
+}
+
+.menu-link div {
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.menu-link:hover div {
+  transform: translateX(3px);
+}
+
+/* Add subtle glow effect on hover */
+.menu-link:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at center, rgba(var(--bs-primary-rgb), 0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.menu-link:hover:after {
+  opacity: 1;
+}
+
+/* Active menu item */
+.menu-item.active .menu-link {
+  background: linear-gradient(90deg, var(--bs-primary-bg-subtle), transparent);
+  border-left: 3px solid var(--bs-primary);
+  box-shadow: 0 2px 8px rgba(var(--bs-primary-rgb), 0.15);
+}
+
+.menu-item.active .menu-icon {
+  color: var(--bs-primary);
+  opacity: 1;
+  filter: drop-shadow(0 0 4px rgba(var(--bs-primary-rgb), 0.4));
+  transform: scale(1.1);
+}
+
+.menu-item.active .menu-link div {
+  font-weight: 600;
+  color: var(--bs-primary);
+}
+
+/* Add a subtle animation for active items */
+@keyframes activeGlow {
+  0% {
+    box-shadow: 0 2px 8px rgba(var(--bs-primary-rgb), 0.15);
+  }
+  50% {
+    box-shadow: 0 2px 12px rgba(var(--bs-primary-rgb), 0.25);
+  }
+  100% {
+    box-shadow: 0 2px 8px rgba(var(--bs-primary-rgb), 0.15);
+  }
+}
+
+.menu-item.active .menu-link {
+  animation: activeGlow 3s infinite;
+}
+
+/* Menu header styling */
+.menu-header {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1.5rem 0.5rem;
+  position: relative;
+}
+
+.menu-header:after {
+  content: '';
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--bs-primary), transparent);
+}
+
+.menu-header-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--bs-primary);
+}
+
+/* Quick action buttons */
+.menu-quick-action {
+  margin: 0.75rem 0;
+  padding: 0 1.25rem;
+  transition: all 0.3s ease;
+}
+
+.menu-quick-action .btn {
+  width: 100%;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: none;
+  box-shadow: 0 2px 10px rgba(var(--bs-primary-rgb), 0.15);
+  border-radius: 0.5rem;
+  padding: 0.6rem 1rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.menu-quick-action .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.menu-quick-action .btn i {
+  margin-right: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.menu-quick-action .btn:hover i {
+  transform: scale(1.2);
+}
+
+/* Add gradient background to quick action buttons */
+.menu-quick-action .btn-label-primary {
+  background: linear-gradient(135deg, var(--bs-primary), #4695ff);
+  color: white;
+}
+
+.menu-quick-action .btn-label-success {
+  background: linear-gradient(135deg, var(--bs-success), #42d392);
+  color: white;
+}
+
+/* Add shine effect to buttons */
+.menu-quick-action .btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-25deg);
+  transition: all 0.75s ease;
+}
+
+.menu-quick-action .btn:hover::before {
+  left: 125%;
+}
+
+/* Menu toggle animation */
+.menu-toggle-icon {
+  transition: transform 0.3s ease;
+}
+
+.layout-menu-collapsed .menu-toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* Dark theme adjustments */
+[data-bs-theme="dark"] .layout-menu {
+  background: linear-gradient(to bottom, rgba(var(--bs-primary-rgb), 0.05), rgba(0, 0, 0, 0.2));
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+[data-bs-theme="dark"] .layout-menu::before {
+  opacity: 0.2;
+}
+
+[data-bs-theme="dark"] .menu-link:before {
+  background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.2), transparent);
+}
+
+[data-bs-theme="dark"] .menu-header:after {
+  background: linear-gradient(90deg, var(--bs-primary), transparent);
+  opacity: 0.5;
+}
+
+[data-bs-theme="dark"] .app-brand-text {
+  filter: drop-shadow(0 0 3px rgba(var(--bs-primary-rgb), 0.3));
+}
+
+[data-bs-theme="dark"] .menu-icon {
+  filter: drop-shadow(0 0 3px rgba(var(--bs-primary-rgb), 0.3));
+}
+
+[data-bs-theme="dark"] .menu-item.active .menu-link {
+  background: linear-gradient(90deg, rgba(var(--bs-primary-rgb), 0.15), transparent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+[data-bs-theme="dark"] .menu-quick-action .btn-label-primary {
+  background: linear-gradient(135deg, var(--bs-primary), #2d6cbb);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+[data-bs-theme="dark"] .menu-quick-action .btn-label-success {
+  background: linear-gradient(135deg, var(--bs-success), #2a8c5e);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Add subtle glow to active items in dark mode */
+[data-bs-theme="dark"] .menu-item.active .menu-icon {
+  filter: drop-shadow(0 0 5px rgba(var(--bs-primary-rgb), 0.5));
+}
+
+/* Enhance dark mode transitions */
+.layout-menu,
+.menu-link,
+.menu-icon,
+.menu-item,
+.menu-header,
+.menu-quick-action .btn {
+  transition: all 0.3s ease;
+}
+
+/* Pulse animation for new items */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(var(--bs-primary-rgb), 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0);
+  }
+}
+
+.menu-item.new-item .menu-link:after {
+  content: '';
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--bs-primary);
+  animation: pulse 2s infinite;
+}
+
+/* Submenu animations */
+.menu-sub {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.menu-item.open > .menu-sub {
+  max-height: 500px; /* Arbitrary large value */
+}
+
+/* Menu item hover effect */
+.menu-item:not(.active) .menu-link:hover {
+  background-color: rgba(var(--bs-primary-rgb), 0.05);
+}
+
+/* Collapsed menu state */
+.layout-menu-collapsed .app-brand-text,
+.layout-menu-collapsed .menu-link div,
+.layout-menu-collapsed .menu-header-text {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.layout-menu-collapsed .menu-toggle-icon {
+  transform: rotate(180deg);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1199.98px) {
+  .layout-menu {
+    position: fixed;
+    top: 0;
+    left: -18rem;
+    width: 18rem;
+    height: 100vh;
+    z-index: 1050;
+  }
+  
+  .layout-menu.show {
+    left: 0;
+  }
+  
+  .layout-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+    display: none;
+  }
+  
+  .layout-overlay.show {
+    display: block;
+  }
+}

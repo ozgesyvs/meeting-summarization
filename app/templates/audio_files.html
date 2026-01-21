@@ -1,0 +1,642 @@
+{% extends 'base.html' %}
+
+{% block title %}Ses Dosyalarım - SmartNotAI{% endblock %}
+
+{% block extra_head %}
+  <!-- Font Awesome for icons if needed -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+  <style>
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Vanta Container Styling */
+    #vanta-bg-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0; /* Behind all other page content */
+    }
+
+    /* Page Container - Relative for z-index stacking */
+    .audio-page-container {
+      position: relative;
+      z-index: 1; /* Ensure content is above Vanta */
+      padding: 2rem; /* Standard padding */
+      animation: fadeIn 0.7s ease-out;
+      min-height: calc(100vh - 120px); /* Adjust based on navbar/footer */
+      display: flex;
+      flex-direction: column; /* Align items vertically */
+      align-items: center; /* Center card horizontally */
+    }
+
+    /* Card Styling for the table */
+    .audio-card {
+      width: 100%;
+      max-width: 1100px; /* Max width for the card */
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      border: 1px solid transparent;
+      padding: 1.5rem; /* Reduced padding for a more compact feel */
+      animation: slideInUp 0.8s ease-out;
+      margin-top: 1rem; /* Space from top or previous elements */
+    }
+
+    [data-bs-theme="dark"] .audio-card {
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      background: rgba(30, 35, 70, 0.85); /* Darker, slightly more saturated */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(var(--bs-light-rgb), 0.1);
+    }
+
+    [data-bs-theme="light"] .audio-card {
+      background: rgba(240, 245, 255, 0.9); /* Lighter, cooler */
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(var(--bs-dark-rgb), 0.08);
+    }
+    
+    .audio-card .card-header {
+      padding: 0.75rem 1rem; /* Reduced padding */
+      background-color: transparent; /* Ensure header is transparent for backdrop */
+    }
+
+    .audio-card .card-title {
+      font-size: 1.35rem; /* Slightly larger title */
+      font-weight: 700;
+      /* Applying gradient text similar to new_chat.html */
+      background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+      background-size: 250% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer-text-dynamic 4s linear infinite;
+      display: inline-block; /* Important for background-clip to work */
+    }
+    
+    [data-bs-theme="dark"] .audio-card .card-title {
+      background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+      background-size: 250% auto; animation-name: shimmer-text-dynamic;
+    }
+    
+    @keyframes shimmer-text-dynamic { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+    
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 768px) {
+        .audio-page-container {
+            padding: 1rem;
+        }
+        .audio-card {
+            padding: 1rem;
+        }
+        .audio-card .card-title {
+            font-size: 1.1rem;
+        }
+    }
+
+    /* Enhanced Table Styling with Animated Headers */
+    #audioFilesTable thead th span {
+      background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer-text-dynamic 4s linear infinite;
+      display: inline-block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.4rem 0;
+      letter-spacing: 0.02em;
+    }
+
+    [data-bs-theme="dark"] #audioFilesTable thead th span {
+      background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+      background-size: 250% auto;
+    }
+
+    /* Table Background */
+    .datatables-basic.table {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    [data-bs-theme="dark"] .datatables-basic.table {
+      background: rgba(83, 94, 185, 0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    [data-bs-theme="light"] .datatables-basic.table {
+      background: rgba(211, 225, 255, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Table Row Hover Effect */
+    .table-hover tbody tr:hover {
+      background-color: rgba(99, 102, 241, 0.15) !important;
+      transition: background-color 0.3s ease;
+    }
+    
+    [data-bs-theme="dark"] .table-hover tbody tr:hover {
+      background-color: rgba(138, 145, 245, 0.2) !important;
+    }
+
+    /* Custom Striping for Table */
+    .table-striped > tbody > tr:nth-of-type(odd) {
+      --bs-table-accent-bg: rgba(99, 102, 241, 0.08);
+    }
+
+    [data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) {
+      --bs-table-accent-bg: rgba(138, 145, 245, 0.1);
+    }
+
+    /* Filename Cell Styling */
+    .filename-cell {
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Action Button Enhancement */
+    .action-btn {
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(99, 102, 241, 0.2);
+    }
+
+    /* Make the datatable wrapper match the card style */
+    .dataTables_wrapper {
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0.5rem;
+    }
+
+    /* Table Header Row */
+    #audioFilesTable thead tr {
+      background: rgba(99, 102, 241, 0.12);
+      border-bottom: 2px solid rgba(99, 102, 241, 0.25);
+    }
+    
+    [data-bs-theme="dark"] #audioFilesTable thead tr {
+      background: rgba(138, 145, 245, 0.15);
+      border-bottom: 2px solid rgba(138, 145, 245, 0.3);
+    }
+
+    /* Improve Table Pagination */
+    .dataTables_paginate .paginate_button.current {
+      background: var(--bs-primary) !important;
+      border-color: var(--bs-primary) !important;
+      color: white !important;
+    }
+
+    .dataTables_paginate .paginate_button:not(.current):hover {
+      background: rgba(99, 102, 241, 0.1) !important;
+      border-color: rgba(99, 102, 241, 0.2) !important;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<!-- Vanta background container -->
+<div id="vanta-bg-container"></div>
+
+<div class="audio-page-container">
+  <div class="card audio-card">
+    <div class="card-datatable table-responsive pt-0">
+      <div id="DataTables_Table_0_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
+        <!-- Header Row with Title -->
+        <div class="row card-header flex-column flex-md-row border-bottom mx-0 px-3">
+          <div class="d-md-flex justify-content-between align-items-center dt-layout-start col-md-auto me-auto mt-0">
+            <h5 class="card-title mb-0 text-md-start text-center pb-md-0 pb-6">Ses Dosyalarım</h5>
+          </div>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mx-3 mt-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+        {% endwith %}
+        
+        <!-- Table Content -->
+        <div class="justify-content-between dt-layout-table">
+          <div class="d-md-flex justify-content-between align-items-center dt-layout-full table-responsive">
+            <table id="audioFilesTable" class="datatables-basic table dataTable dtr-column">
+              <thead>
+                <tr>
+                  <th><span>Dosya Adı</span></th>
+                  <th><span>Ses Türü</span></th>
+                  <th><span>Transkripsiyon</span></th>
+                  <th><span>Özet Sonuçları</span></th>
+                  <th><span>Oluşturulma Tarihi</span></th>
+                  <th><span>Sohbet</span></th>
+                </tr>
+              </thead>
+              <!-- Data will be populated by DataTables -->
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full transcription modal -->
+<div class="modal fade" id="transcriptionModal" tabindex="-1" aria-labelledby="transcriptionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="transcriptionModalLabel">Transkripsiyon</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <div class="modal-body">
+        <p id="modalTranscriptionContent"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full summary modal -->
+<div class="modal fade" id="summaryModal" tabindex="-1" aria-labelledby="summaryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="summaryModalLabel">Özet Detayları</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <div class="modal-body" id="modalSummaryContent">
+        <!-- Detailed summary will be inserted here -->
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <!-- jQuery, Moment, Flatpickr and DataTables (adjust file paths as needed) -->
+  <script src="{{ url_for('static', filename='assets/vendor/libs/moment/moment.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+  
+  <script>
+    // Özet detaylarını modal için formatlayan yardımcı fonksiyon.
+    function formatSummary(summary) {
+      var html = "";
+      
+      if (summary.error) {
+        html += '<div class="alert alert-danger" role="alert">JSON Ayrıştırma Hatası: ' + (summary.raw_response || '') + '</div>';
+        return html;
+      }
+      
+      // Özet türünü göster (output_type veya summary_type)
+      if (summary.output_type || summary.summary_type) {
+        html += '<h4 class="card-title mb-3">Özet Türü: <span class="text-primary">' + (summary.output_type || summary.summary_type) + '</span></h4>';
+      }
+      
+      // Ortak alanlar
+      if (summary.meeting_summary) {
+        html += '<p class="card-text"><strong>Toplantı Özeti:</strong> ' + summary.meeting_summary + '</p>';
+      }
+      if (summary.key_points && Array.isArray(summary.key_points) && summary.key_points.length > 0) {
+        html += '<h5 class="mt-4">Anahtar Noktalar:</h5><ul class="list-group list-group-flush">';
+        summary.key_points.forEach(function(point) {
+          html += '<li class="list-group-item">' + point + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (summary.action_items && Array.isArray(summary.action_items) && summary.action_items.length > 0) {
+        html += '<h5 class="mt-4">Eylem Maddeleri:</h5><ul class="list-group list-group-flush">';
+        summary.action_items.forEach(function(item) {
+          html += '<li class="list-group-item">' + item + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (summary.qna && Array.isArray(summary.qna) && summary.qna.length > 0) {
+        html += '<h5 class="mt-4">Soru & Cevap:</h5><div class="accordion" id="qnaAccordion">';
+        summary.qna.forEach(function(qa, index) {
+          html += '<div class="accordion-item">' +
+                    '<h2 class="accordion-header" id="heading' + index + '">' +
+                      '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse' + index + '" aria-expanded="false" aria-controls="collapse' + index + '">' +
+                        qa.question +
+                      '</button>' +
+                    '</h2>' +
+                    '<div id="collapse' + index + '" class="accordion-collapse collapse" aria-labelledby="heading' + index + '">' +
+                      '<div class="accordion-body">' + qa.answer + '</div>' +
+                    '</div>' +
+                  '</div>';
+        });
+        html += '</div>';
+      }
+      
+      // Mülakat özel alanları
+      if (summary.interview_objectives && Array.isArray(summary.interview_objectives) && summary.interview_objectives.length > 0) {
+        html += '<h5 class="mt-4">Mülakat Hedefleri:</h5><ul class="list-group list-group-flush">';
+        summary.interview_objectives.forEach(function(objective) {
+          html += '<li class="list-group-item">' + objective + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (summary.questions_and_answers && Array.isArray(summary.questions_and_answers) && summary.questions_and_answers.length > 0) {
+        html += '<h5 class="mt-4">Sorular ve Cevaplar:</h5><div class="accordion" id="interviewAccordion">';
+        summary.questions_and_answers.forEach(function(qa, index) {
+          html += '<div class="accordion-item">' +
+                    '<h2 class="accordion-header" id="interviewHeading' + index + '">' +
+                      '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#interviewCollapse' + index + '" aria-expanded="false" aria-controls="interviewCollapse' + index + '">' +
+                        qa.question +
+                      '</button>' +
+                    '</h2>' +
+                    '<div id="interviewCollapse' + index + '" class="accordion-collapse collapse" aria-labelledby="interviewHeading' + index + '" data-bs-parent="#interviewAccordion">' +
+                      '<div class="accordion-body">' + qa.answer + '</div>' +
+                    '</div>' +
+                  '</div>';
+        });
+        html += '</div>';
+      }
+      
+      // Alternatif toplantı özeti yapısı (varsa)
+      if (summary.meeting_points && Array.isArray(summary.meeting_points) && summary.meeting_points.length > 0) {
+        html += '<h5 class="mt-4">Toplantı Noktaları:</h5><ul class="list-group list-group-flush">';
+        summary.meeting_points.forEach(function(point) {
+          html += '<li class="list-group-item"><strong>' + point.title + ':</strong> ' + point.details + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (summary.actions && Array.isArray(summary.actions) && summary.actions.length > 0) {
+        html += '<h5 class="mt-4">Eylemler:</h5><ul class="list-group list-group-flush">';
+        summary.actions.forEach(function(action) {
+          html += '<li class="list-group-item"><strong>Eylem:</strong> ' + action.action + '<br>' +
+                  '<strong>Sorumlu:</strong> ' + action.responsible + '<br>' +
+                  '<strong>Tarih:</strong> ' + action.deadline + '</li>';
+        });
+        html += '</ul>';
+      }
+      
+      // Eğitim özel alanları (özet türü eğitim ise)
+      if (summary.summary_type === "education" || summary.output_type === "education") {
+        if (summary.learning_objectives && Array.isArray(summary.learning_objectives) && summary.learning_objectives.length > 0) {
+          html += '<h5 class="mt-4">Öğrenme Hedefleri:</h5><ul class="list-group list-group-flush">';
+          summary.learning_objectives.forEach(function(objective) {
+            html += '<li class="list-group-item"><strong>' + objective.objective + ':</strong> ' + objective.details + '</li>';
+          });
+          html += '</ul>';
+        }
+        if (summary.key_examples && Array.isArray(summary.key_examples) && summary.key_examples.length > 0) {
+          html += '<h5 class="mt-4">Anahtar Örnekler:</h5><ul class="list-group list-group-flush">';
+          summary.key_examples.forEach(function(example) {
+            html += '<li class="list-group-item">' + example + '</li>';
+          });
+          html += '</ul>';
+        }
+        if (summary.key_concepts && Array.isArray(summary.key_concepts) && summary.key_concepts.length > 0) {
+          html += '<h5 class="mt-4">Anahtar Kavramlar:</h5><ul class="list-group list-group-flush">';
+          summary.key_concepts.forEach(function(concept) {
+            html += '<li class="list-group-item">' + concept + '</li>';
+          });
+          html += '</ul>';
+        }
+      }
+      
+      // Açıkça işlenmeyen ek anahtarlar için bunları genel olarak göster.
+      var excludedKeys = [
+        "error", "raw_response", "output_type", "summary_type",
+        "meeting_summary", "key_points", "action_items", "qna",
+        "interview_objectives", "questions_and_answers", "meeting_points",
+        "actions", "learning_objectives", "key_examples", "key_concepts"
+      ];
+      for (var key in summary) {
+        if (summary.hasOwnProperty(key) && excludedKeys.indexOf(key) === -1) {
+          html += '<div class="mt-4"><h5>' + key.charAt(0).toUpperCase() + key.slice(1) + ':</h5><pre>' +
+                  JSON.stringify(summary[key], null, 2) +
+                  '</pre></div>';
+        }
+      }
+      
+      return html;
+    }
+    
+    $(document).ready(function() {
+      // Vanta.js arka planını başlat
+      const vantaContainer = document.getElementById('vanta-bg-container');
+      let vantaEffect = null;
+
+      function initVanta() {
+          if (vantaEffect) {
+              vantaEffect.destroy();
+          }
+          if (!vantaContainer || typeof VANTA === 'undefined' || typeof VANTA.FOG === 'undefined') {
+              console.warn("Vanta container veya VANTA.FOG bulunamadı. Ses dosyaları sayfası için başlatma atlanıyor.");
+              // Vanta başarısız olursa yedek arka plan
+              if(vantaContainer) vantaContainer.style.backgroundColor = (document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#1e1b4b' : '#f8f9fe');
+              return;
+          }
+
+          const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+          const vantaOptions = {
+              el: "#vanta-bg-container",
+              mouseControls: true,
+              touchControls: true,
+              gyroControls: false,
+              minHeight: 200.00,
+              minWidth: 200.00,
+              highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, 
+              midtoneColor:   isDarkMode ? 0x4338ca : 0xc7d2fe, 
+              lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, 
+              baseColor:      isDarkMode ? 0x1e1b4b : 0xf0f5ff, 
+              blurFactor: 0.45, 
+              speed: 2.2,      
+              zoom: 0.90,       
+              backgroundAlpha: 1 
+          };
+          try {
+              vantaEffect = VANTA.FOG(vantaOptions);
+              console.log("Vanta FOG ses dosyaları sayfası için tema ile başlatıldı:", isDarkMode ? 'dark' : 'light');
+          } catch (e) {
+              console.error("Vanta FOG ses dosyaları sayfası için başlatma başarısız oldu:", e);
+              if (vantaContainer) vantaContainer.style.backgroundColor = vantaOptions.baseColor; // Yedek
+          }
+      }
+      
+      initVanta(); 
+
+      const themeObserver = new MutationObserver(mutations => {
+          mutations.forEach(mutation => {
+              if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') {
+                  console.log("Ses dosyaları sayfasında tema değişti, Vanta FOG yeniden başlatılıyor.");
+                  initVanta();
+              }
+          });
+      });
+      
+      if (vantaContainer) { // Gözlemlemeden önce container'ın var olduğundan emin ol
+        themeObserver.observe(document.documentElement, { attributes: true });
+      }
+      
+      // DataTable'ı geliştirilmiş stille başlat
+      var table = $('#audioFilesTable').DataTable({
+        ajax: "{{ url_for('main.api_audio_files') }}",
+        order: [[ 4, 'desc' ]],   // Oluşturulma Tarihi sütununa göre sırala
+        columns: [
+          {
+            data: 'orjinal_filename',
+            title: 'Dosya Adı',
+            className: 'filename-cell',
+            render: function(data, type, row, meta) {
+              if (type === 'display' && data) {
+                const safe = $('<div>').text(data).html();
+                if (safe.length > 40) {
+                  const truncated = safe.slice(0, 40) + '...';
+                  return `<span title="${safe}" class="fw-medium">${truncated}</span>`;
+                }
+                return `<span class="fw-medium">${safe}</span>`;
+              }
+              return data;
+            }
+          },
+          { 
+            data: 'summary_type', 
+            title: 'Ses Türü',
+            render: function(data, type, row) {
+              if (type === 'display' && data) {
+                return `<span class="badge bg-primary">${data}</span>`;
+              }
+              return data;
+            }
+          },
+          { 
+            data: 'transcription_text', 
+            title: 'Transkripsiyon',
+            render: function(data, type, row, meta) {
+              if (type === 'display' && data) {
+                if(data.length > 30) {
+                  var safeData = $('<div>').text(data).html();
+                  var truncated = safeData.substring(0, 30) + '... <a href="#" class="show-full-transcription" data-full="'+ safeData +'"><i class="fas fa-eye"></i> Görüntüle</a>';
+                  return truncated;
+                }
+              }
+              return data;
+            }
+          },
+          { 
+            data: 'summary_text', 
+            title: 'Özet Sonuçları',
+            render: function(data, type, row, meta) {
+              if (type === 'display' && data) {
+                var summaryData = (typeof data === 'object') ? data : JSON.parse(data);
+                var preview = "";
+                if (summaryData.error) {
+                  preview = '<div class="alert alert-danger p-1" role="alert">JSON Ayrıştırma Hatası</div>';
+                } else {
+                  if (summaryData.output_type || summaryData.summary_type) {
+                    preview += "<strong>Tür:</strong> " + (summaryData.output_type || summaryData.summary_type) + "<br>";
+                  }
+                  if (summaryData.meeting_summary) {
+                    preview += "<strong>Toplantı:</strong> " + summaryData.meeting_summary.substring(0, 50) + "...<br>";
+                  } else if (summaryData.key_points && Array.isArray(summaryData.key_points)) {
+                    preview += "<strong>Anahtar Noktalar:</strong> " + summaryData.key_points.join(", ").substring(0, 50) + "...<br>";
+                  }
+                }
+                var encodedSummary = encodeURIComponent(JSON.stringify(summaryData));
+                preview += '<a href="#" class="show-full-summary" data-full="' + encodedSummary + '"><i class="fas fa-eye"></i> Detaylar</a>';
+                return preview;
+              }
+              return data;
+            }
+          },
+          { 
+            data: 'created_at', 
+            title: 'Oluşturulma Tarihi',
+            render: function(data, type, row) {
+              if (type === 'display' || type === 'filter') {
+                return `<span class="text-muted">${moment(data).format('DD MMM YYYY, HH:mm')}</span>`;
+              }
+              return data;
+            }
+          },
+          { 
+            data: 'id', // audio_file.id, accessible as 'data' or 'row.id'
+            title: 'Sohbet',
+            orderable: false,
+            render: function(data, type, row, meta) {
+              // 'data' is audio_file.id (from the 'data: "id"' property)
+              // 'row' is the full data object for the current row, so row.chat_id is available.
+              if (row.chat_id) { // If chat_id exists and is not null/undefined
+                // Construct URL for existing chat
+                // Using url_for like this is a robust way to generate URLs in JS with Jinja2
+                let chatUrl = "{{ url_for('main.chat', chat_id=0) }}".replace('/0', '/' + row.chat_id);
+                return '<a href="' + chatUrl + '" class="btn btn-sm btn-outline-primary action-btn"><i class="fas fa-comments me-1"></i>Sohbet</a>';
+              } else {
+                // Construct URL for creating a new chat
+                // The target URL is /chats/new
+                let newChatUrl = "{{ url_for('main.new_chat') }}";
+                // Add query parameters to help pre-fill the new chat form
+                // 'data' here is audio_file.id
+                newChatUrl += '?source_type=audio&source_id=' + data; 
+                return '<a href="' + newChatUrl + '" class="btn btn-sm btn-outline-success action-btn"><i class="fas fa-plus-circle me-1"></i>Yeni Sohbet</a>';
+              }
+            }
+          },
+        ],
+        responsive: true,
+        drawCallback: function(settings) {
+          // Stil için tablo sınıfları ekle
+          $(this.api().table().node()).addClass('table-hover table-striped');
+          
+          // Tablo başlığı görünümünü geliştir
+          $(this.api().table().header()).find('th').each(function() {
+            // Animasyon için başlık metni etrafında span olduğundan emin ol
+            const text = $(this).text().trim();
+            if ($(this).find('span').length === 0 && text) {
+              $(this).html(`<span>${text}</span>`);
+            }
+          });
+        },
+        language: {
+          search: "",
+          searchPlaceholder: "Dosyaları ara...",
+          lengthMenu: "_MENU_ kayıt göster"
+        },
+        initComplete: function(settings, json) {
+          // Arama girişi ve uzunluk seçimine stil ekle
+          $('.dataTables_filter input').addClass('form-control-sm');
+          $('.dataTables_length select').addClass('form-select-sm');
+          
+          // Tablo sarmalayıcısına yumuşak arka plan ekle
+          $('.dataTables_wrapper').addClass('table-wrapper-custom');
+        }
+      });
+      
+      // Transkripsiyon "Daha Fazla Gör" bağlantıları için tıklama olayını işle.
+      $('#audioFilesTable').on('click', '.show-full-transcription', function(e) {
+        e.preventDefault();
+        var fullText = $(this).data('full');
+        $('#modalTranscriptionContent').text(fullText);
+        var modal = new bootstrap.Modal(document.getElementById('transcriptionModal'));
+        modal.show();
+      });
+      
+      // Özet "Daha Fazla Gör" bağlantıları için tıklama olayını işle.
+      $('#audioFilesTable').on('click', '.show-full-summary', function(e) {
+        e.preventDefault();
+        var encodedSummary = $(this).attr('data-full'); // öznitelik dizesini al
+        var summaryData = JSON.parse(decodeURIComponent(encodedSummary));
+        var html = formatSummary(summaryData);
+        $('#modalSummaryContent').html(html);
+        var modal = new bootstrap.Modal(document.getElementById('summaryModal'));
+        modal.show();
+      });
+    });
+  </script>
+{% endblock %}

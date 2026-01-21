@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Kullanıcı İstatistikleri - {{ super() }}{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .stats-container {
+        max-width: 900px;
+        margin: 20px auto;
+        padding: 20px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .stats-header {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+    }
+    .stats-section {
+        margin-bottom: 30px;
+        padding: 15px;
+        background-color: #fff;
+        border: 1px solid #eee;
+        border-radius: 5px;
+    }
+    .stats-section h3 {
+        margin-top: 0;
+        color: #555;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed #eee;
+    }
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    .stat-item strong {
+        color: #444;
+    }
+    .chart-container {
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="stats-container">
+    <h2 class="stats-header">Kullanıcı İstatistikleri: {{ user.username }}</h2>
+
+    <!-- Ses Dosyası İstatistikleri -->
+    <div class="stats-section">
+        <h3><i class="fas fa-file-audio"></i> Ses Dosyası İstatistikleri</h3>
+        <div class="stat-item">
+            <strong>Toplam Yüklenen Ses Kayıt Süresi:</strong>
+            <span>{{ stats.total_audio_duration }} saniye</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam Yüklenen Ses Kaydı Sayısı:</strong>
+            <span>{{ stats.total_audio_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam Transkript Kelime Sayısı (Ses):</strong>
+            <span>{{ stats.total_audio_transcription_word_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam Transkript Harf Sayısı (Ses):</strong>
+            <span>{{ stats.total_audio_transcription_char_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Özet Türleri ve Sayıları (Ses):</strong>
+            <span>
+                {% if stats.audio_summary_type_counts %}
+                    <ul>
+                    {% for type, count in stats.audio_summary_type_counts.items() %}
+                        <li>{{ type }}: {{ count }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    Veri yok.
+                {% endif %}
+            </span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam Ses Kaydı Boyutu:</strong>
+            <span>{{ stats.total_audio_size }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam Ses Kaydı Özet Kelime Sayısı:</strong>
+            <span>{{ stats.total_audio_summary_word_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam Ses Kaydı Özet Harf Sayısı:</strong>
+            <span>{{ stats.total_audio_summary_char_count }}</span>
+        </div>
+    </div>
+
+    <!-- PDF Dosyası İstatistikleri -->
+    <div class="stats-section">
+        <h3><i class="fas fa-file-pdf"></i> PDF Dosyası İstatistikleri</h3>
+        <div class="stat-item">
+            <strong>Toplam Yüklenen PDF Sayısı:</strong>
+            <span>{{ stats.total_pdf_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam PDF Sayfa Sayısı:</strong>
+            <span>{{ stats.total_pdf_page_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam PDF Kelime Sayısı (Çıkarılan Metin):</strong>
+            <span>{{ stats.total_pdf_extracted_text_word_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam PDF Harf Sayısı (Çıkarılan Metin):</strong>
+            <span>{{ stats.total_pdf_extracted_text_char_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam PDF Boyutu:</strong>
+            <span>{{ stats.total_pdf_size }}</span>
+        </div>
+    </div>
+
+    <!-- Chat İstatistikleri -->
+    <div class="stats-section">
+        <h3><i class="fas fa-comments"></i> Chat İstatistikleri</h3>
+        <div class="stat-item">
+            <strong>Toplam Atılan Mesaj Sayısı (Kullanıcı):</strong>
+            <span>{{ stats.total_user_messages_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Toplam Oluşturulan Chat Sayısı:</strong>
+            <span>{{ stats.total_user_chats_count }}</span>
+        </div>
+        <div class="stat-item">
+            <strong>Chat Kategori Dağılımı:</strong>
+            <span>
+                {% if stats.chat_category_distribution %}
+                    <ul>
+                    {% for category, count in stats.chat_category_distribution.items() %}
+                        <li>{{ category }}: {{ count }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    Veri yok.
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Günlük Ses Kaydı Yükleme Grafiği -->
+    <div class="stats-section">
+        <h3><i class="fas fa-chart-line"></i> Günlük Ses Kaydı Yükleme Grafiği (Son 30 Gün)</h3>
+        <div class="chart-container">
+            <canvas id="dailyAudioUploadsChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const dailyUploadsData = {{ stats.daily_audio_upload_counts | tojson }};
+    const labels = Object.keys(dailyUploadsData);
+    const data = Object.values(dailyUploadsData);
+
+    const ctx = document.getElementById('dailyAudioUploadsChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar', // or 'line'
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Günlük Yüklenen Ses Kaydı Sayısı',
+                data: data,
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1 // Ensure y-axis shows whole numbers for counts
+                    }
+                }
+            },
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,669 @@
+{% extends "base.html" %}
+{% block extra_head %}
+  <!-- Animate.css for animations -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+  <style>
+    /* Custom styles for enhanced UI */
+    .card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid var(--bs-border-color-translucent); /* Subtle border */
+      border-radius: 0.75rem; /* Slightly more rounded corners */
+    }
+    .card:hover {
+      transform: translateY(-8px); /* Slightly more lift */
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12) !important; /* Softer, more diffused shadow */
+    }
+    .card-body {
+      padding: 1.75rem; /* More padding inside cards */
+    }
+
+    .section-header {
+      position: relative;
+      padding-bottom: 15px; /* Increased padding */
+      margin-bottom: 30px; /* Increased margin */
+      font-weight: 600; /* Bolder header */
+    }
+    .section-header i {
+      color: var(--bs-primary); /* Icon color matches primary */
+    }
+    .section-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0; /* Align with text or center if preferred */
+      width: 70px; /* Longer underline */
+      height: 4px; /* Thicker underline */
+      background: linear-gradient(90deg, var(--bs-primary), var(--bs-info)); /* Gradient underline */
+      border-radius: 2px;
+    }
+
+    .list-group-item {
+      border: 1px solid var(--bs-border-color-translucent); /* Subtle border for items */
+      padding: 1rem 1.25rem; /* Adjusted padding */
+      border-radius: 0.5rem; /* Rounded corners for items */
+      margin-bottom: 10px;
+      background-color: var(--bs-body-bg); /* Use body-bg for better theme integration */
+      transition: background-color 0.3s ease, transform 0.2s ease, border-left-color 0.3s ease;
+      position: relative; /* For potential pseudo-elements */
+    }
+    .list-group-item:hover {
+      background-color: var(--bs-primary-bg-subtle);
+      transform: translateX(5px); /* Slight move on hover */
+      border-left: 4px solid var(--bs-primary); /* Highlight bar on hover */
+    }
+    .list-group-item i.fa-chevron-right,
+    .list-group-item i.fa-check-square,
+    .list-group-item i.fa-dot-circle,
+    .list-group-item i.fa-star,
+    .list-group-item i.fa-circle-notch,
+    .list-group-item i.fa-clipboard-check {
+      color: var(--bs-primary); /* Consistent icon color */
+      margin-right: 10px; /* Space after icon */
+    }
+
+    .accordion-item {
+      border: 1px solid var(--bs-border-color-translucent);
+      border-radius: 0.5rem;
+      margin-bottom: 0.75rem;
+      overflow: hidden; /* Ensure rounded corners are respected by children */
+    }
+    .accordion-button {
+      font-weight: 500;
+      background-color: var(--bs-tertiary-bg); /* Slightly different bg for accordion button */
+      border-radius: 0 !important; /* Remove individual radius if item has it */
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .accordion-button:not(.collapsed) {
+      background-color: var(--bs-primary);
+      color: white;
+    }
+    .accordion-button:not(.collapsed)::after {
+      filter: brightness(0) invert(1); /* Make chevron white on active */
+    }
+    .accordion-button:focus {
+      box-shadow: 0 0 0 0.25rem var(--bs-primary-bg-subtle); /* Custom focus ring */
+    }
+    .accordion-body {
+      padding: 1.25rem; /* More padding in body */
+      background-color: var(--bs-body-bg);
+    }
+    .accordion-body i.fa-reply { /* Specific styling for reply icon in Q&A */
+      color: var(--bs-info);
+    }
+
+    .btn-upload {
+      padding: 12px 30px; /* Slightly more padding */
+      font-size: 1.1rem;
+      font-weight: 500;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      background-image: linear-gradient(45deg, var(--bs-primary) 0%, var(--bs-info) 100%); /* Gradient button */
+      border: none;
+      color: white;
+    }
+    .btn-upload:hover {
+      transform: scale(1.05) translateY(-2px); /* More pronounced hover */
+      box-shadow: 0 8px 20px rgba(var(--bs-primary-rgb), 0.3); /* Shadow with primary color tint */
+    }
+    .btn-upload i {
+      margin-right: 8px; /* Space between icon and text */
+    }
+
+    /* Alert styling */
+    .alert {
+      border-radius: 0.5rem;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .alert .btn-close {
+      transition: transform 0.2s ease;
+    }
+    .alert .btn-close:hover {
+      transform: scale(1.1);
+    }
+
+    /* Skeleton loading */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bs-secondary-bg) 25%, var(--bs-tertiary-bg) 50%, var(--bs-secondary-bg) 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s infinite ease-in-out; /* Smoother animation */
+      border-radius: 0.5rem; /* Consistent border radius */
+      height: 20px;
+      margin: 10px 0;
+    }
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Enhanced animations for elements */
+    .animate__animated {
+      /* visibility: hidden; Initially hide, JS will make it visible for staggered animation */
+    }
+    .animate__fadeInUp, .animate__fadeInDown, .animate__zoomIn {
+      animation-duration: 0.7s; /* Slightly adjusted animation duration */
+    }
+
+    .accordion-header:hover .accordion-button.collapsed {
+      background-color: var(--bs-light-bg-subtle); /* Subtle hover for collapsed button */
+    }
+
+    pre.bg-light { /* Styling for the <pre> tag in generic loop */
+      background-color: var(--bs-tertiary-bg) !important; /* Use a theme-aware variable */
+      border: 1px solid var(--bs-border-color);
+      border-radius: 0.5rem;
+      padding: 1rem;
+      font-size: 0.9em;
+      white-space: pre-wrap; /* Ensure long lines wrap */
+      word-break: break-all; /* Break long words if necessary */
+    }
+
+    .tooltip-inner { /* Custom tooltip style */
+      background-color: var(--bs-dark);
+      color: var(--bs-light);
+      border-radius: 0.375rem;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.875rem;
+    }
+    .tooltip .tooltip-arrow::before {
+      border-top-color: var(--bs-dark); /* Match arrow color if top tooltip */
+      border-bottom-color: var(--bs-dark); /* Match arrow color if bottom tooltip */
+    }
+  </style>
+{% endblock %}
+{% block content %}
+  <div class="container my-5">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show animate__animated animate__fadeIn" role="alert">
+            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' }} me-2"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Transcription Section -->
+    <h1 class="mb-4 text-center section-header animate__animated animate__fadeInDown">
+      <i class="fas fa-file-alt me-2"></i>Transcription
+    </h1>
+    <div class="card mb-5 shadow-sm animate__animated animate__fadeInUp">
+      <div class="card-body">
+        {% if transcription %}
+          <p class="card-text fs-5">{{ transcription }}</p>
+        {% else %}
+          <div class="skeleton" style="height: 100px;"></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Summary Section -->
+    <h1 class="mb-4 text-center section-header animate__animated animate__fadeInDown">
+      <i class="fas fa-list-check me-2"></i>Summary Results
+    </h1>
+    <div class="card shadow-sm animate__animated animate__fadeInUp">
+      <div class="card-body">
+        {% if summary.error %}
+          <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            JSON Parse Error: {{ summary.raw_response }}
+          </div>
+        {% else %}
+          <!-- Summary Type -->
+          {% if summary.output_type or summary.summary_type or summary.ozet_tipi %}
+            <h4 class="card-title mb-3">
+              <i class="fas fa-info-circle me-2"></i>
+              Summary Type: <span class="text-primary">
+                {% if summary.ozet_tipi %}
+                    {{ summary.ozet_tipi | replace("_", " ") | title }}
+                {% elif summary.summary_type %}
+                  {{ summary.summary_type | replace("_", " ") | title }}
+                {% elif summary.output_type %} {# Fallback if the others are not present #}
+                  {{ summary.output_type | replace("_", " ") | title }}
+                {% else %}
+                  Unknown Type
+                {% endif %}
+              </span>
+            </h4>
+          {% endif %}
+
+          <!-- Kapsamlı Analiz (Comprehensive Analysis) Fields (Turkish Keys) -->
+          {% if summary.ozet_tipi == "kapsamli_analiz" %}
+            {% if summary.genel_ozet %}
+              <h5 class="mt-4"><i class="fas fa-file-alt me-2"></i>Genel Özet</h5>
+              <p>{{ summary.genel_ozet }}</p>
+            {% endif %}
+
+            {% if summary.ana_fikirler %}
+              <h5 class="mt-4"><i class="fas fa-lightbulb me-2"></i>Ana Fikirler</h5>
+              <ul class="list-group list-group-flush">
+                {% for fikir in summary.ana_fikirler %}
+                  <li class="list-group-item"><i class="fas fa-chevron-right me-2"></i>{{ fikir }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if summary.onemli_kararlar_ve_eylemler %}
+              <h5 class="mt-4"><i class="fas fa-tasks me-2"></i>Önemli Kararlar ve Eylemler</h5>
+              <ul class="list-group list-group-flush">
+                {% for item in summary.onemli_kararlar_ve_eylemler %}
+                  <li class="list-group-item">
+                    <i class="fas fa-check-square me-2"></i>
+                    <strong>Açıklama:</strong> {{ item.aciklama }}<br>
+                    {% if item.sorumlu %}
+                      <strong>Sorumlu:</strong> {{ item.sorumlu }}<br>
+                    {% endif %}
+                    {% if item.zaman_cizelgesi %}
+                      <strong>Zaman Çizelgesi:</strong> {{ item.zaman_cizelgesi }}
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if summary.olasi_sorular_ve_yanitlar %}
+              <h5 class="mt-4"><i class="fas fa-question-circle me-2"></i>Olası Sorular ve Yanıtlar</h5>
+              <div class="accordion" id="kapsamliQnaAccordion">
+                {% for qa in summary.olasi_sorular_ve_yanitlar %}
+                  <div class="accordion-item animate__animated animate__fadeIn">
+                    <h2 class="accordion-header" id="kapsamliQnaHeading{{ loop.index }}">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#kapsamliQnaCollapse{{ loop.index }}" aria-expanded="false" aria-controls="kapsamliQnaCollapse{{ loop.index }}">
+                        <i class="fas fa-question me-2"></i>{{ qa.soru }}
+                      </button>
+                    </h2>
+                    <div id="kapsamliQnaCollapse{{ loop.index }}" class="accordion-collapse collapse" aria-labelledby="kapsamliQnaHeading{{ loop.index }}" data-bs-parent="#kapsamliQnaAccordion">
+                      <div class="accordion-body">
+                        <i class="fas fa-reply me-2"></i>{{ qa.yanit }}
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endif %}
+          <!-- END Kapsamlı Analiz Fields -->
+
+          <!-- Gorusme (Interview/Röportaj) Summary Fields (Turkish Keys from updated interview_summary prompt) -->
+          {% if summary.ozet_tipi == "gorusme" %}
+            {% if summary.ana_amac_ve_konular %}
+              <h5 class="mt-4"><i class="fas fa-bullseye me-2"></i>{{ summary.ana_amac_ve_konular.baslik if summary.ana_amac_ve_konular.baslik else "Ana Amaç ve Konular" }}</h5>
+              <p>{{ summary.ana_amac_ve_konular.icerik }}</p>
+            {% endif %}
+
+            {% if summary.kilit_bilgiler_ve_ifadeler %}
+              <h5 class="mt-4"><i class="fas fa-key me-2"></i>Kilit Bilgiler ve İfadeler:</h5>
+              <ul class="list-group list-group-flush">
+                {% for item in summary.kilit_bilgiler_ve_ifadeler %}
+                  <li class="list-group-item">
+                    {% if item.baslik %}<strong>{{ item.baslik }}:</strong> {% endif %}{{ item.detaylar }}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if summary.anahtar_sorular_ve_yanitlar %}
+              <h5 class="mt-4"><i class="fas fa-comments me-2"></i>Anahtar Sorular ve Yanıtlar:</h5>
+              <div class="accordion" id="gorusmeQnaAccordion">
+                {% for qa in summary.anahtar_sorular_ve_yanitlar %}
+                  <div class="accordion-item animate__animated animate__fadeIn">
+                    <h2 class="accordion-header" id="gorusmeQnaHeading{{ loop.index }}">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#gorusmeQnaCollapse{{ loop.index }}" aria-expanded="false" aria-controls="gorusmeQnaCollapse{{ loop.index }}">
+                        <i class="fas fa-question me-2"></i>{{ qa.soru }}
+                      </button>
+                    </h2>
+                    <div id="gorusmeQnaCollapse{{ loop.index }}" class="accordion-collapse collapse" aria-labelledby="gorusmeQnaHeading{{ loop.index }}" data-bs-parent="#gorusmeQnaAccordion">
+                      <div class="accordion-body">
+                        <i class="fas fa-reply me-2"></i>{{ qa.yanit_ozeti }}
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if summary.paylasilan_ornekler_deneyimler %}
+              <h5 class="mt-4"><i class="fas fa-book-reader me-2"></i>Paylaşılan Örnekler ve Deneyimler:</h5>
+              <ul class="list-group list-group-flush">
+                {% for item in summary.paylasilan_ornekler_deneyimler %}
+                  <li class="list-group-item">
+                    {% if item.ornek_deneyim_basligi %}<strong>{{ item.ornek_deneyim_basligi }}:</strong> {% endif %}{{ item.aciklama }}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if summary.genel_cikarimlar_ve_izlenimler %}
+              <h5 class="mt-4"><i class="fas fa-lightbulb me-2"></i>{{ summary.genel_cikarimlar_ve_izlenimler.baslik if summary.genel_cikarimlar_ve_izlenimler.baslik else "Genel Çıkarımlar ve İzlenimler" }}</h5>
+              <p>{{ summary.genel_cikarimlar_ve_izlenimler.icerik }}</p>
+            {% endif %}
+          {% endif %}
+          <!-- END Gorusme Summary Fields -->
+
+          <!-- Meeting Summary (Alternate Structure - English Keys) -->
+          {% if summary.meeting_points %}
+            <h5 class="mt-4"><i class="fas fa-clipboard-list me-2"></i>Toplantı Konuları:</h5>
+            <ul class="list-group list-group-flush">
+              {% for point in summary.meeting_points %}
+                <li class="list-group-item">
+                  <strong>{{ point.title }}:</strong> {{ point.details }}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if summary.actions %}
+            <h5 class="mt-4"><i class="fas fa-user-check me-2"></i>Yapılacaklar:</h5>
+            <ul class="list-group list-group-flush">
+              {% for action in summary.actions %}
+                <li class="list-group-item">
+                  <i class="fas fa-clipboard-check me-2"></i>
+                  <strong>Görev:</strong> {{ action.action }}<br>
+                  <strong>Sorumlu:</strong> {{ action.responsible }}<br>
+                  <strong>Tarih:</strong> {{ action.deadline }}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          <!-- Education Summary Fields (English Keys) -->
+          {% if summary.learning_objectives %}
+            <h5 class="mt-4"><i class="fas fa-book-open me-2"></i>Öğrenme Hedefleri:</h5>
+            <ul class="list-group list-group-flush">
+              {% for objective in summary.learning_objectives %}
+                <li class="list-group-item">
+                  <strong>{{ objective.objective }}:</strong> {{ objective.details }}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if summary.key_examples %}
+            <h5 class="mt-4"><i class="fas fa-lightbulb me-2"></i>Temel Örnekler:</h5>
+            <ul class="list-group list-group-flush">
+              {% for example in summary.key_examples %}
+                <li class="list-group-item"><i class="fas fa-star me-2"></i>{{ example }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if summary.key_concepts %}
+            <h5 class="mt-4"><i class="fas fa-brain me-2"></i>Anahtar Kavramlar:</h5>
+            <ul class="list-group list-group-flush">
+              {% for concept in summary.key_concepts %}
+                <li class="list-group-item"><i class="fas fa-circle-notch me-2"></i>{{ concept }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          <!-- PDF Summary Fields (Turkish Keys from pdf_summary prompt) -->
+          {% if summary.ozet_tipi == "pdf" %}
+              {% if summary.baslik %}
+                <h5 class="mt-4"><i class="fas fa-heading me-2"></i>Başlık:</h5>
+                <p>{{ summary.baslik }}</p>
+              {% endif %}
+              {% if summary.yazarlar %}
+                <h5 class="mt-4"><i class="fas fa-users me-2"></i>Yazarlar:</h5>
+                <p>{{ summary.yazarlar | join(', ') }}</p>
+              {% endif %}
+               {% if summary.yayin_tarihi %}
+                <h5 class="mt-4"><i class="fas fa-calendar-alt me-2"></i>Yayın Tarihi:</h5>
+                <p>{{ summary.yayin_tarihi }}</p>
+              {% endif %}
+              {% if summary.anahtar_kelimeler %}
+                <h5 class="mt-4"><i class="fas fa-tags me-2"></i>Anahtar Kelimeler:</h5>
+                <p>
+                  {% for kelime in summary.anahtar_kelimeler %}
+                    <span class="badge bg-secondary me-1">{{ kelime }}</span>
+                  {% endfor %}
+                </p>
+              {% endif %}
+              {% if summary.genel_degerlendirme %}
+                <h5 class="mt-4"><i class="fas fa-info-circle me-2"></i>Genel Değerlendirme:</h5>
+                <p>{{ summary.genel_degerlendirme }}</p>
+              {% endif %}
+              {% if summary.bolumler %}
+                <h5 class="mt-4"><i class="fas fa-stream me-2"></i>Bölümler:</h5>
+                <div class="accordion" id="pdfSectionsAccordion">
+                  {% for bolum in summary.bolumler %}
+                    <div class="accordion-item animate__animated animate__fadeIn">
+                      <h2 class="accordion-header" id="pdfSectionHeading{{ loop.index }}">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pdfSectionCollapse{{ loop.index }}" aria-expanded="false" aria-controls="pdfSectionCollapse{{ loop.index }}">
+                          {{ bolum.bolum_basligi }}
+                        </button>
+                      </h2>
+                      <div id="pdfSectionCollapse{{ loop.index }}" class="accordion-collapse collapse" aria-labelledby="pdfSectionHeading{{ loop.index }}" data-bs-parent="#pdfSectionsAccordion">
+                        <div class="accordion-body">
+                          {{ bolum.bolum_ozeti }}
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+              {% if summary.temel_bulgular %}
+                <h5 class="mt-4"><i class="fas fa-search-plus me-2"></i>Temel Bulgular:</h5>
+                <ul class="list-group list-group-flush">
+                  {% for bulgu in summary.temel_bulgular %}
+                    <li class="list-group-item"><i class="fas fa-chevron-right me-2"></i>{{ bulgu }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+              {% if summary.sonuc_bolumu %}
+                <h5 class="mt-4"><i class="fas fa-flag-checkered me-2"></i>Sonuç Bölümü:</h5>
+                <p>{{ summary.sonuc_bolumu }}</p>
+              {% endif %}
+              {% if summary.soru_cevaplar %} {# PDF'e özel Soru & Cevap #}
+                <h5 class="mt-4"><i class="fas fa-question-circle me-2"></i>Soru & Cevaplar (PDF):</h5>
+                <div class="accordion" id="pdfSpecificQnaAccordion">
+                  {% for sc_pdf in summary.soru_cevaplar %}
+                    <div class="accordion-item animate__animated animate__fadeIn" data-bs-toggle="tooltip" title="Cevabı görmek için tıklayın">
+                      <h2 class="accordion-header" id="pdfSpecificQnaHeading{{ loop.index }}">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pdfSpecificQnaCollapse{{ loop.index }}" aria-expanded="false" aria-controls="pdfSpecificQnaCollapse{{ loop.index }}">
+                          <i class="fas fa-question me-2"></i>{{ sc_pdf.soru }}
+                        </button>
+                      </h2>
+                      <div id="pdfSpecificQnaCollapse{{ loop.index }}" class="accordion-collapse collapse" aria-labelledby="pdfSpecificQnaHeading{{ loop.index }}" data-bs-parent="#pdfSpecificQnaAccordion">
+                        <div class="accordion-body">
+                          <i class="fas fa-reply me-2"></i>{{ sc_pdf.cevap }}
+                        </div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+          {% endif %}
+
+
+          <!-- İşlenmemiş Diğer Anahtarlar İçin Genel Döngü -->
+          {% set handled_keys = [
+              "error", "raw_response", "output_type", "summary_type", "ozet_tipi", "cikti_tipi",
+              "meeting_points", "toplanti_noktalari",
+              "actions", "aksiyonlar",
+              "learning_objectives", "ogrenme_hedefleri",
+              "key_examples", "temel_ornekler",
+              "key_concepts", "temel_kavramlar",
+              "title", "baslik",
+              "authors", "yazarlar",
+              "publication_date", "yayin_tarihi",
+              "keywords", "anahtar_kelimeler",
+              "sections", "bolumler",
+              "key_findings", "temel_bulgular",
+              "conclusion", "sonuc_bolumu",
+              "genel_degerlendirme",
+              "soru_cevaplar",
+              "ana_amac_ve_konular",
+              "kilit_bilgiler_ve_ifadeler",
+              "anahtar_sorular_ve_yanitlar",
+              "paylasilan_ornekler_deneyimler",
+              "genel_cikarimlar_ve_izlenimler",
+              "genel_ozet",
+              "ana_fikirler",
+              "onemli_kararlar_ve_eylemler",
+              "olasi_sorular_ve_yanitlar"
+          ] %}
+          {% for key, value in summary.items() %}
+            {% if key not in handled_keys %}
+              <div class="mt-4">
+                <h5><i class="fas fa-cog me-2"></i>{{ key | replace("_", " ") | title }}:</h5>
+                {% if value is mapping or value is sequence and value is not string %}
+                  <pre class="bg-light p-3 rounded">{{ value | pprint }}</pre>
+                {% else %}
+                   <p>{{ value }}</p>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Upload New File Button -->
+    <div class="text-center mt-5 animate__animated animate__zoomIn">
+      <a href="{{ url_for('main.upload_audio') }}" class="btn btn-primary btn-upload">
+        <i class="fas fa-upload me-2"></i>Yeni Dosya Yükle
+      </a>
+    </div>
+  </div>
+{% endblock %}
+{% block extra_scripts %}
+  <script>
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Stagger animations for elements already marked with animate.css classes
+    document.addEventListener('DOMContentLoaded', function() {
+      const elementsToAnimate = document.querySelectorAll('.animate__animated');
+      
+      elementsToAnimate.forEach((el, index) => {
+        // Get all classes of the element
+        const elClasses = el.className.split(' ');
+        // Find the specific animation class (e.g., animate__fadeInUp, animate__fadeInDown, animate__zoomIn)
+        const animationClass = elClasses.find(cls => cls.startsWith('animate__') && cls !== 'animate__animated');
+
+        if (animationClass) {
+          // Temporarily remove the specific animation class to reset it if it was already triggered
+          el.classList.remove(animationClass);
+          // Make it hidden before re-adding animation for a clean start
+          el.style.visibility = 'hidden';
+
+          setTimeout(() => {
+            el.classList.add(animationClass); // Re-add the specific animation
+            el.style.visibility = 'visible'; // Make it visible as it animates
+          }, index * 150); // Stagger delay of 150ms per element
+        } else {
+          // Fallback if no specific animation class is found (should not happen based on your HTML)
+          el.style.visibility = 'hidden';
+           setTimeout(() => {
+            el.classList.add('animate__fadeInUp'); 
+            el.style.visibility = 'visible';
+          }, index * 150);
+        }
+      });
+
+      // Add a class to body after a short delay for any global transitions
+      const totalAnimationTime = elementsToAnimate.length > 0 ? (elementsToAnimate.length - 1) * 150 + 700 : 0; // 700ms is animation duration
+      setTimeout(() => {
+        document.body.classList.add('page-loaded');
+      }, Math.max(250, totalAnimationTime / 2));
+    });
+  </script>
+{% endblock %}
+
+</final_file_content>
+
+IMPORTANT: For any future changes to this file, use the final_file_content shown above as your reference. This content reflects the current state of the file, including any auto-formatting (e.g., if you used single quotes but the formatter converted them to double quotes). Always base your SEARCH/REPLACE operations on this final version to ensure accuracy.
+
+<environment_details>
+# VSCode Visible Files
+app/templates/result.html
+
+# VSCode Open Tabs
+app/forms.py
+app/templates/_form_macros.html
+app/static/img/profil2.svg
+app/static/img/profilbaslik.json
+app/static/img/profilbaslik2.json
+app/static/img/pdf5.svg
+app/templates/upload_audio.html
+app/static/img/pdf6.svg
+app/templates/edit_profile.html
+app/static/css/edit_profile.css
+app/templates/profile.html
+app/static/css/profile.css
+app/templates/upload_pdf.html
+app/templates/chats.html
+app/templates/new_chat.html
+app/templates/partials/left_side_menu.html
+app/routes.py
+app/ai.py
+app/templates/result.html
+app/templates/base.html
+app/static/css/chat.css
+app/templates/chat.html
+app/static/assets/js/app-chat.js
+.gitignore
+app/static/img/pdfani1.json
+app/templates/change_password.html
+app/static/img/pdfani2.json
+
+# Current Time
+12.05.2025 ÖS 9:23:21 (Europe/Istanbul, UTC+3:00)
+
+# Context Window Usage
+702.358 / 1.048,576K tokens used (67%)
+
+# Current Mode
+ACT MODE
+</environment_details>
+
+</final_file_content>
+
+IMPORTANT: For any future changes to this file, use the final_file_content shown above as your reference. This content reflects the current state of the file, including any auto-formatting (e.g., if you used single quotes but the formatter converted them to double quotes). Always base your SEARCH/REPLACE operations on this final version to ensure accuracy.
+
+<environment_details>
+# VSCode Visible Files
+app/templates/result.html
+
+# VSCode Open Tabs
+app/forms.py
+app/templates/_form_macros.html
+app/static/img/profil2.svg
+app/static/img/profilbaslik.json
+app/static/img/profilbaslik2.json
+app/static/img/pdf5.svg
+app/templates/upload_audio.html
+app/static/img/pdf6.svg
+app/templates/edit_profile.html
+app/static/css/edit_profile.css
+app/templates/profile.html
+app/static/css/profile.css
+app/templates/upload_pdf.html
+app/templates/chats.html
+app/templates/new_chat.html
+app/templates/partials/left_side_menu.html
+app/routes.py
+app/ai.py
+app/templates/result.html
+app/templates/base.html
+app/static/css/chat.css
+app/templates/chat.html
+app/static/assets/js/app-chat.js
+.gitignore
+app/static/img/pdfani1.json
+app/templates/change_password.html
+app/static/img/pdfani2.json
+
+# Current Time
+12.05.2025 ÖS 9:24:00 (Europe/Istanbul, UTC+3:00)
+
+# Context Window Usage
+716.427 / 1.048,576K tokens used (68%)
+
+# Current Mode
+ACT MODE
+</environment_details>

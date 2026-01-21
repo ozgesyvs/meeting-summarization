@@ -1,0 +1,388 @@
+{% extends 'base.html' %}
+
+{% block title %}PDF Dosyalarım - SmartNotAI{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  {# Assuming you might reuse some styles from chat.css or audio_files.css, or create a specific one #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}"> 
+  <style>
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    #vanta-bg-container {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0;
+    }
+    .page-container { /* Sayfa konteyneri */
+      position: relative; z-index: 1; padding: 2rem; animation: fadeIn 0.7s ease-out;
+      min-height: calc(100vh - 120px); display: flex; flex-direction: column; align-items: center;
+    }
+    .content-card { /* İçerik kartı */
+      width: 100%; max-width: 1100px; border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      overflow: hidden; border: 1px solid transparent;
+      padding: 1.5rem; animation: slideInUp 0.8s ease-out; margin-top: 1rem;
+    }
+
+    [data-bs-theme="dark"] .content-card {
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      background: rgba(30, 35, 70, 0.85); 
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(var(--bs-light-rgb), 0.1);
+    }
+    [data-bs-theme="light"] .content-card {
+      background: rgba(240, 245, 255, 0.9);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(var(--bs-dark-rgb), 0.08);
+    }
+    
+    .content-card .card-header {
+      padding: 0.75rem 1rem; background-color: transparent;
+    }
+    .content-card .card-title {
+      font-size: 1.35rem; font-weight: 700;
+      background: linear-gradient(90deg, #6A0DAD, #9370DB, #6A0DAD); /* Purple gradient: Darker Purple, MediumPurple */
+      background-size: 250% auto; -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; animation: shimmer-text-dynamic 4s linear infinite;
+      display: inline-block;
+      position: relative; /* Added for positioning */
+      left: 1rem; /* Shifted slightly to the left */
+    }
+    [data-bs-theme="dark"] .content-card .card-title {
+      background: linear-gradient(90deg, #9370DB, #BA55D3, #9370DB); /* Purple gradient for dark: MediumPurple, MediumOrchid */
+      background-size: 250% auto; animation-name: shimmer-text-dynamic;
+    }
+    @keyframes shimmer-text-dynamic { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+    
+    @media (max-width: 768px) {
+        .page-container { padding: 1rem; }
+        .content-card { padding: 1rem; }
+        .content-card .card-title { font-size: 1.1rem; }
+    }
+
+    #pdfFilesTable thead th span {
+      background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+      background-size: 250% auto; -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; animation: shimmer-text-dynamic 4s linear infinite;
+      display: inline-block; font-weight: 600; font-size: 0.9rem;
+      padding: 0.4rem 0; letter-spacing: 0.02em;
+    }
+    [data-bs-theme="dark"] #pdfFilesTable thead th span {
+      background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+      background-size: 250% auto;
+    }
+    .datatables-basic.table { border-radius: 12px; overflow: hidden; }
+    [data-bs-theme="dark"] .datatables-basic.table {
+      background: rgba(83, 94, 185, 0.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    [data-bs-theme="light"] .datatables-basic.table {
+      background: rgba(211, 225, 255, 0.65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .table-hover tbody tr:hover { background-color: rgba(99, 102, 241, 0.15) !important; transition: background-color 0.3s ease; }
+    [data-bs-theme="dark"] .table-hover tbody tr:hover { background-color: rgba(138, 145, 245, 0.2) !important; }
+    .table-striped > tbody > tr:nth-of-type(odd) { --bs-table-accent-bg: rgba(99, 102, 241, 0.08); }
+    [data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) { --bs-table-accent-bg: rgba(138, 145, 245, 0.1); }
+    .filename-cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .action-btn { transition: all 0.3s ease; font-weight: 500; }
+    .action-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(99, 102, 241, 0.2); }
+    .dataTables_wrapper { border-radius: 12px; overflow: hidden; padding: 0.5rem; }
+    #pdfFilesTable thead tr {
+      background: rgba(99, 102, 241, 0.12); border-bottom: 2px solid rgba(99, 102, 241, 0.25);
+    }
+    [data-bs-theme="dark"] #pdfFilesTable thead tr {
+      background: rgba(138, 145, 245, 0.15); border-bottom: 2px solid rgba(138, 145, 245, 0.3);
+    }
+    .dataTables_paginate .paginate_button.current {
+      background: var(--bs-primary) !important; border-color: var(--bs-primary) !important; color: white !important;
+    }
+    .dataTables_paginate .paginate_button:not(.current):hover {
+      background: rgba(99, 102, 241, 0.1) !important; border-color: rgba(99, 102, 241, 0.2) !important;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div id="vanta-bg-container"></div>
+
+<div class="page-container">
+  <div class="card content-card">
+    <div class="card-datatable table-responsive pt-0">
+      <div id="DataTables_Table_0_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
+        <div class="row card-header flex-column flex-md-row border-bottom mx-0 px-3">
+          <div class="d-md-flex justify-content-between align-items-center dt-layout-start col-md-auto me-auto mt-0">
+            <h5 class="card-title mb-0 text-md-start text-center pb-md-0 pb-6">PDF Dosyalarım</h5>
+          </div>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show mx-3 mt-3" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+          </div>
+          {% endfor %}
+        {% endif %}
+        {% endwith %}
+        
+        <div class="justify-content-between dt-layout-table">
+          <div class="d-md-flex justify-content-between align-items-center dt-layout-full table-responsive">
+            <table id="pdfFilesTable" class="datatables-basic table dataTable dtr-column">
+              <thead>
+                <tr>
+                  <th><span>Dosya Adı</span></th>
+                  <th><span>Özet Tipi</span></th>
+                  <th><span>Çıkarılan Metin</span></th>
+                  <th><span>Özet Sonuçları</span></th>
+                  <th><span>Oluşturulma Tarihi</span></th>
+                  <th><span>Sohbet</span></th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full extracted text modal -->
+<div class="modal fade" id="extractedTextModal" tabindex="-1" aria-labelledby="extractedTextModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg"> {# Daha iyi metin okunabilirliği için boyut artırıldı #}
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="extractedTextModalLabel">Çıkarılan Metin</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <div class="modal-body">
+        <pre id="modalExtractedTextContent" style="white-space: pre-wrap; word-wrap: break-word; max-height: 70vh; overflow-y: auto;"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full summary modal (reused from audio_files, ensure formatSummary handles PDF summaries too) -->
+<div class="modal fade" id="summaryModalPdf" tabindex="-1" aria-labelledby="summaryModalPdfLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="summaryModalPdfLabel">Özet Detayları</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+      </div>
+      <div class="modal-body" id="modalSummaryContentPdf">
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{{ url_for('static', filename='assets/vendor/libs/moment/moment.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/vendor/libs/flatpickr/flatpickr.js') }}"></script>
+  
+  <script>
+    // Helper function to format PDF summary details for the modal.
+    // This can be adapted from the audio_files.html or made more specific for PDFs.
+    function formatPdfSummary(summary) {
+      var html = "";
+      if (!summary || typeof summary !== 'object') {
+        return '<div class="alert alert-warning" role="alert">Özet verisi mevcut değil veya yanlış formatta.</div>';
+      }
+      if (summary.error) {
+        html += '<div class="alert alert-danger" role="alert">JSON Ayrıştırma Hatası: ' + (summary.raw_response || '') + '</div>';
+        return html;
+      }
+
+      // Assuming PDF summary structure from your PROMPTS["pdf_summary"]
+      if (summary.ozet_tipi) {
+        html += '<h4 class="card-title mb-3">Özet Tipi: <span class="text-primary">' + summary.ozet_tipi + '</span></h4>';
+      }
+      if (summary.baslik) {
+        html += '<p class="card-text"><strong>Başlık:</strong> ' + summary.baslik + '</p>';
+      }
+      if (summary.yazarlar && Array.isArray(summary.yazarlar) && summary.yazarlar.length > 0) {
+        html += '<p class="card-text"><strong>Yazarlar:</strong> ' + summary.yazarlar.join(', ') + '</p>';
+      }
+      if (summary.yayin_tarihi) {
+        html += '<p class="card-text"><strong>Yayın Tarihi:</strong> ' + summary.yayin_tarihi + '</p>';
+      }
+      if (summary.anahtar_kelimeler && Array.isArray(summary.anahtar_kelimeler) && summary.anahtar_kelimeler.length > 0) {
+        html += '<h5 class="mt-4">Anahtar Kelimeler:</h5><ul class="list-group list-group-flush">';
+        summary.anahtar_kelimeler.forEach(function(keyword) {
+          html += '<li class="list-group-item">' + keyword + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (summary.bolumler && Array.isArray(summary.bolumler) && summary.bolumler.length > 0) {
+        html += '<h5 class="mt-4">Bölümler:</h5>';
+        summary.bolumler.forEach(function(bolum) {
+          html += '<div class="mb-2"><strong>' + bolum.bolum_basligi + ':</strong> ' + bolum.bolum_ozeti + '</div>';
+        });
+      }
+      if (summary.temel_bulgular && Array.isArray(summary.temel_bulgular) && summary.temel_bulgular.length > 0) {
+        html += '<h5 class="mt-4">Temel Bulgular:</h5><ul class="list-group list-group-flush">';
+        summary.temel_bulgular.forEach(function(bulgu) {
+          html += '<li class="list-group-item">' + bulgu + '</li>';
+        });
+        html += '</ul>';
+      }
+      if (summary.sonuc_bolumu) {
+        html += '<h5 class="mt-4">Sonuç Bölümü:</h5><p>' + summary.sonuc_bolumu + '</p>';
+      }
+      if (summary.genel_degerlendirme) {
+        html += '<h5 class="mt-4">Genel Değerlendirme:</h5><p>' + summary.genel_degerlendirme + '</p>';
+      }
+      if (summary.soru_cevaplar && Array.isArray(summary.soru_cevaplar) && summary.soru_cevaplar.length > 0) {
+        html += '<h5 class="mt-4">Soru & Cevaplar:</h5><div class="accordion" id="pdfQnaAccordion">';
+        summary.soru_cevaplar.forEach(function(qa, index) {
+          html += '<div class="accordion-item">' +
+                    '<h2 class="accordion-header" id="pdfQaHeading' + index + '">' +
+                      '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#pdfQaCollapse' + index + '" aria-expanded="false" aria-controls="pdfQaCollapse' + index + '">' +
+                        qa.soru +
+                      '</button>' +
+                    '</h2>' +
+                    '<div id="pdfQaCollapse' + index + '" class="accordion-collapse collapse" aria-labelledby="pdfQaHeading' + index + '" data-bs-parent="#pdfQnaAccordion">' +
+                      '<div class="accordion-body">' + qa.cevap + '</div>' +
+                    '</div>' +
+                  '</div>';
+        });
+        html += '</div>';
+      }
+      return html;
+    }
+    
+    $(document).ready(function() {
+      const vantaContainer = document.getElementById('vanta-bg-container');
+      let vantaEffect = null;
+      function initVanta() { /* Vanta init logic from audio_files.html, can be refactored to a global util */
+          if (vantaEffect) vantaEffect.destroy();
+          if (!vantaContainer || typeof VANTA === 'undefined' || typeof VANTA.FOG === 'undefined') {
+              console.warn("Vanta container or VANTA.FOG not found. Skipping initialization for PDF files page.");
+              if(vantaContainer) vantaContainer.style.backgroundColor = (document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#1e1b4b' : '#f8f9fe');
+              return;
+          }
+          const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+          const vantaOptions = {
+              el: "#vanta-bg-container", mouseControls: true, touchControls: true, gyroControls: false,
+              minHeight: 200.00, minWidth: 200.00,
+              highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, midtoneColor: isDarkMode ? 0x4338ca : 0xc7d2fe,
+              lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, baseColor: isDarkMode ? 0x1e1b4b : 0xf0f5ff,
+              blurFactor: 0.45, speed: 2.2, zoom: 0.90, backgroundAlpha: 1
+          };
+          try {
+              vantaEffect = VANTA.FOG(vantaOptions);
+          } catch (e) {
+              console.error("Vanta FOG initialization failed for PDF files page:", e);
+              if (vantaContainer) vantaContainer.style.backgroundColor = vantaOptions.baseColor;
+          }
+      }
+      initVanta(); 
+      const themeObserver = new MutationObserver(mutations => {
+          mutations.forEach(mutation => {
+              if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') initVanta();
+          });
+      });
+      if (vantaContainer) themeObserver.observe(document.documentElement, { attributes: true });
+      
+      $('#pdfFilesTable').DataTable({
+        ajax: "{{ url_for('main.api_pdf_files_list') }}", // This API endpoint needs to be created
+        order: [[ 4, 'desc' ]],
+        columns: [
+          {
+            data: 'orjinal_filename', title: 'Dosya Adı', className: 'filename-cell',
+            render: function(data, type, row) {
+              if (type === 'display' && data) {
+                const safe = $('<div>').text(data).html();
+                return (safe.length > 40) ? `<span title="${safe}" class="fw-medium">${safe.slice(0, 40) + '...'}</span>` : `<span class="fw-medium">${safe}</span>`;
+              } return data;
+            }
+          },
+          { 
+            data: 'summary_type', title: 'Özet Tipi', // Veya varsa 'PDF Tipi' gibi bir alan
+            render: function(data, type, row) {
+              return (type === 'display' && data) ? `<span class="badge bg-info">${data}</span>` : data; // PDF için bg-info kullanılıyor
+            }
+          },
+          { 
+            data: 'extracted_text', title: 'Çıkarılan Metin',
+            render: function(data, type, row) {
+              if (type === 'display' && data) {
+                const safeData = $('<div>').text(data).html();
+                return (safeData.length > 70) ? safeData.substring(0, 70) + '... <a href="#" class="show-full-extracted-text" data-full="'+ encodeURIComponent(safeData) +'"><i class="fas fa-eye"></i> Görüntüle</a>' : safeData;
+              } return data;
+            }
+          },
+          { 
+            data: 'summary_text', title: 'Özet Sonuçları',
+            render: function(data, type, row) {
+              if (type === 'display' && data) {
+                var summaryData = (typeof data === 'object') ? data : JSON.parse(data);
+                var preview = "";
+                if (summaryData.error) {
+                  preview = '<div class="alert alert-danger p-1" role="alert">JSON Ayrıştırma Hatası</div>';
+                } else {
+                  if (summaryData.baslik) { // PDF özetinden ortak bir alan kullanılıyor
+                    preview += "<strong>Başlık:</strong> " + summaryData.baslik.substring(0, 50) + "...<br>";
+                  } else if (summaryData.ozet_tipi) {
+                     preview += "<strong>Tip:</strong> " + summaryData.ozet_tipi + "<br>";
+                  }
+                }
+                var encodedSummary = encodeURIComponent(JSON.stringify(summaryData));
+                preview += '<a href="#" class="show-full-summary-pdf" data-full="' + encodedSummary + '"><i class="fas fa-eye"></i> Detaylar</a>';
+                return preview;
+              } return data;
+            }
+          },
+          { 
+            data: 'created_at', title: 'Oluşturulma Tarihi',
+            render: function(data, type, row) {
+              return (type === 'display' || type === 'filter') ? `<span class="text-muted">${moment(data).format('DD MMM YYYY, HH:mm')}</span>` : data;
+            }
+          },
+          { 
+            data: 'chat_id', // chat_id'nin mevcut olduğu veya türetilebildiği varsayılıyor
+            title: 'Sohbet', orderable: false,
+            render: function(data, type, row) {
+              // row.chat_id her zaman mevcut olmalı (routes.py'deki değişikliklere göre)
+              // Bu nedenle, her zaman mevcut bir sohbete bağlantı oluşturuyoruz.
+              let chatUrl = "{{ url_for('main.chat', chat_id=0) }}".replace('/0', '/' + row.chat_id);
+              return '<a href="' + chatUrl + '" class="btn btn-sm btn-outline-primary action-btn"><i class="fas fa-comments me-1"></i>Sohbet</a>';
+            }
+          },
+        ],
+        responsive: true,
+        drawCallback: function(settings) {
+          $(this.api().table().node()).addClass('table-hover table-striped');
+          $(this.api().table().header()).find('th').each(function() {
+            const text = $(this).text().trim();
+            if ($(this).find('span').length === 0 && text) $(this).html(`<span>${text}</span>`);
+          });
+        },
+        language: { search: "", searchPlaceholder: "PDF dosyalarını ara...", lengthMenu: "_MENU_ kayıt göster" },
+        initComplete: function(settings, json) {
+          $('.dataTables_filter input').addClass('form-control-sm');
+          $('.dataTables_length select').addClass('form-select-sm');
+          $('.dataTables_wrapper').addClass('table-wrapper-custom');
+        }
+      });
+      
+      $('#pdfFilesTable').on('click', '.show-full-extracted-text', function(e) {
+        e.preventDefault();
+        var fullText = decodeURIComponent($(this).data('full'));
+        $('#modalExtractedTextContent').text(fullText);
+        var modal = new bootstrap.Modal(document.getElementById('extractedTextModal'));
+        modal.show();
+      });
+      
+      $('#pdfFilesTable').on('click', '.show-full-summary-pdf', function(e) {
+        e.preventDefault();
+        var encodedSummary = $(this).attr('data-full');
+        var summaryData = JSON.parse(decodeURIComponent(encodedSummary));
+        var html = formatPdfSummary(summaryData); // Use PDF specific formatter
+        $('#modalSummaryContentPdf').html(html);
+        var modal = new bootstrap.Modal(document.getElementById('summaryModalPdf'));
+        modal.show();
+      });
+    });
+  </script>
+{% endblock %}

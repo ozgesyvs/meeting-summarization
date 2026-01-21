@@ -1,0 +1,674 @@
+/* Vanta Background Container */
+#vanta-bg-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0; /* Behind all other page content */
+}
+
+/* General Page Structure */
+.edit-profile-content-wrapper {
+  position: relative;
+  z-index: 1;
+  padding-top: 2rem; 
+  padding-bottom: 2rem;
+}
+
+/* Card Styling */
+.card {
+  border-radius: 20px; /* More rounded */
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.1), 0 6px 15px rgba(0,0,0,0.07); /* Enhanced shadow for depth */
+  overflow: hidden;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  margin-bottom: 2.5rem; /* Increased margin */
+}
+
+/* Light theme card with backdrop */
+[data-bs-theme="light"] .card {
+  background: rgba(255, 255, 255, 0.85); /* Slightly less transparent for better readability */
+  backdrop-filter: blur(15px) saturate(180%); /* Increased blur and saturation */
+  -webkit-backdrop-filter: blur(15px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.08); /* Slightly stronger border */
+}
+
+/* Dark theme card with backdrop */
+[data-bs-theme="dark"] .card {
+  background: rgba(30, 33, 65, 0.85); /* Slightly less transparent */
+  backdrop-filter: blur(15px) saturate(180%);
+  -webkit-backdrop-filter: blur(15px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1); /* Slightly stronger border */
+}
+
+/* Lottie Animation Container for Profile Header - REMOVED as title card is removed */
+/* .lottie-profile-header-animation { ... } */
+
+.card-header {
+  background-color: transparent;
+  border-bottom: 1px solid rgba(var(--bs-body-color-rgb), 0.08); /* Theme-aware border */
+  padding: 1.75rem; /* Increased padding */
+  font-weight: 600;
+}
+
+[data-bs-theme="dark"] .card-header {
+  border-bottom: 1px solid rgba(var(--bs-light-rgb), 0.1);
+}
+
+.card-body {
+  padding: 2rem; /* Increased padding */
+}
+
+/* Profile Header Specifics */
+.profile-header-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+#lottie-profile-icon-container {
+  flex-shrink: 0;
+}
+
+#lottie-profile-icon {
+  width: 150px !important; /* Increased size */
+  height: 150px !important; /* Increased size */
+  margin-bottom: 0; /* Adjust as needed */
+}
+
+/* Avatar Styling for new layout */
+@keyframes gradient-border-animation {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+#uploadedAvatar {
+  object-fit: cover;
+  width: 180px; /* Boyut artırıldı */
+  height: 180px; /* Boyut artırıldı */
+  border-radius: 50%; /* Ensure it's a circle for the border effect */
+  padding: 6px; /* Space for the gradient border */
+  background: linear-gradient(75deg, #C7CEEA 0%, #E0E7FF 15%, #B4C8E4 30%, #EAE4F2 45%, #A092B8 60%, #E0E7FF 75%, #8FA9C7 90%, #EAE4F2 100%); /* Soft Purple-Blue with more shimmer */
+  /* Colors: #C7CEEA (Lavender Blue), #E0E7FF (Very Pale Blue/Lavender - Sparkle), #B4C8E4 (Light Steel Blue variant), #EAE4F2 (Very Pale Purple - Sparkle), #A092B8 (Deeper Soft Purple), #8FA9C7 (Deeper Soft Blue) */
+  background-size: 300% 300%; /* Adjusted size for potentially faster perceived shimmer */
+  animation: gradient-border-animation 8s ease-in-out infinite; /* Slightly faster animation with ease-in-out */
+  transition: all 0.35s ease; /* Genel geçiş efekti geri eklendi */
+  /* The actual image content will need a background to cover the gradient behind it */
+  /* This is tricky as img tag doesn't have a direct inner background. */
+  /* A common workaround is to have the img itself have a solid background, */
+  /* or use a wrapper div for the border. Given it's an img, we'll try to make it work. */
+  /* For the image to show, we need to ensure its background is clipped or transparent where the image is. */
+  /* Let's assume the image itself will cover the gradient area. */
+  /* We might need to adjust if the image has transparency. */
+  /* To make the gradient appear as a border, the image itself needs a background color matching the card. */
+  /* This is not directly possible with just CSS on the img tag if the image is not opaque. */
+  /* A better approach for a true gradient border on an image is often a parent div. */
+  /* However, let's try a simpler approach first. */
+  /* The padding creates the space, the background fills that space. */
+  /* The image content should sit on top. */
+  box-shadow: 0 0 0 6px var(--bs-card-bg); /* This will create a solid background color "behind" the gradient border, effectively making the gradient the border */
+}
+
+[data-bs-theme="dark"] #uploadedAvatar {
+  box-shadow: 0 0 0 6px var(--bs-gray-700); /* Koyu tema için çerçeve rengi */
+}
+
+.profile-avatar-section {
+  /* text-align: center; /* Ensures text below avatar is centered if not already by flex */
+  margin-bottom: 1rem; /* Add some bottom margin for mobile stacking */
+  margin-top: 25px; /* Dikey olarak aşağı kaydırmak için eklendi */
+}
+.profile-avatar-section .text-muted.fs-sm {
+  margin-top: 0.75rem; /* Increased space between avatar and file type text */
+}
+.profile-avatar-section .text-danger {
+  font-size: 0.8rem; 
+  margin-top: 0.25rem;
+}
+
+
+/* Form Group Styling & Animation */
+.form-group {
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+  margin-bottom: 1rem; /* Reduced spacing to bring Ad/Soyad closer to E-posta/Kullanıcı Adı */
+}
+.form-group:hover {
+  transform: translateY(10px) scale(1.01); /* Subtle lift on hover */
+}
+
+/* Specific margin-top for Ad and Soyad form groups to push them down */
+.profile-form-container .row.g-4 > .form-group:nth-child(1),
+.profile-form-container .row.g-4 > .form-group:nth-child(2) {
+  margin-top: 1.5rem; /* Adjust this value to increase/decrease the space above Ad/Soyad */
+}
+
+/* Form Control Styling */
+.form-control, .input-group-text {
+  border-radius: 12px; /* More rounded */
+  padding: 0.85rem 1.1rem; /* Slightly more padding */
+  border: 1px solid var(--bs-border-color); 
+  transition: all 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+  background-color: rgba(var(--bs-body-bg-rgb), 0.7); /* Slightly transparent */
+}
+[data-bs-theme="dark"] .form-control, 
+[data-bs-theme="dark"] .input-group-text {
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.6); /* More transparent for dark */
+    border-color: rgba(var(--bs-border-color-rgb), 0.5);
+}
+
+.input-group-text {
+  background-color: rgba(var(--bs-secondary-bg-rgb), 0.5);
+  border-right: none; /* For merged appearance */
+}
+[data-bs-theme="dark"] .input-group-text {
+  background-color: rgba(var(--bs-gray-700-rgb), 0.5);
+  border-color: rgba(var(--bs-border-color-rgb), 0.5);
+}
+.input-group .form-control {
+  border-left: none; /* For merged appearance */
+}
+
+
+.form-control:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.2);
+  background-color: rgba(var(--bs-card-bg-rgb), 0.9); 
+  transform: scale(1.01); /* Slight scale on focus */
+}
+.form-control:focus + .input-group-text,
+.input-group-text:focus-within { /* If the span itself could get focus */
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb),0.2);
+    background-color: rgba(var(--bs-card-bg-rgb),0.9);
+    z-index: 3;
+}
+
+
+.form-label {
+  font-weight: 500; /* Slightly less bold */
+  margin-bottom: 0.6rem; /* More space */
+  color: var(--bs-emphasis-color); /* Theme-aware emphasis color */
+  transition: color 0.3s ease;
+  font-size: 1rem; /* Increased font size */
+}
+.form-control:focus ~ .form-label, .form-group:focus-within .form-label { /* Experimental: change label color on group focus */
+    color: var(--bs-primary);
+}
+
+
+/* Button Styling */
+.btn {
+  border-radius: 12px; /* More rounded */
+  padding: 0.75rem 1.5rem; /* Adjusted padding */
+  font-weight: 600; /* Bolder text */
+  transition: all 0.35s ease;
+  text-transform: uppercase; /* Uppercase text */
+  letter-spacing: 0.5px; /* Slight letter spacing */
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--bs-primary), var(--bs-info)); /* Theme-aware gradient */
+  border: none;
+  color: white;
+  box-shadow: 0 6px 18px rgba(var(--bs-primary-rgb), 0.25);
+}
+[data-bs-theme="dark"] .btn-primary {
+  box-shadow: 0 6px 18px rgba(var(--bs-primary-rgb), 0.35);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--bs-info), var(--bs-primary));
+  transform: translateY(-3px) scale(1.03); /* Enhanced hover */
+  box-shadow: 0 10px 25px rgba(var(--bs-primary-rgb), 0.35);
+}
+[data-bs-theme="dark"] .btn-primary:hover {
+  box-shadow: 0 10px 25px rgba(var(--bs-primary-rgb), 0.45);
+}
+
+
+.btn-label-secondary {
+  color: var(--bs-emphasis-color);
+  background-color: rgba(var(--bs-secondary-rgb), 0.15);
+  border: 1px solid rgba(var(--bs-border-color-rgb), 0.5);
+}
+[data-bs-theme="dark"] .btn-label-secondary {
+  color: var(--bs-gray-300);
+  background-color: rgba(var(--bs-secondary-rgb), 0.25);
+  border-color: rgba(var(--bs-border-color-rgb),0.7);
+}
+
+
+.btn-label-secondary:hover {
+  background-color: rgba(var(--bs-secondary-rgb), 0.25);
+  border-color: var(--bs-secondary);
+  transform: translateY(-2px);
+}
+[data-bs-theme="dark"] .btn-label-secondary:hover {
+  background-color: rgba(var(--bs-secondary-rgb), 0.35);
+  border-color: var(--bs-secondary);
+}
+
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--bs-danger), #d12424); /* Theme-aware gradient */
+  border: none;
+  color: white;
+  box-shadow: 0 5px 15px rgba(var(--bs-danger-rgb), 0.3);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #d12424, var(--bs-danger));
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 20px rgba(var(--bs-danger-rgb), 0.4);
+}
+
+.btn-danger:disabled {
+  background: linear-gradient(135deg, lighten(var(--bs-danger), 20%), lighten(#d12424, 20%));
+  box-shadow: none;
+  opacity: 0.6;
+}
+[data-bs-theme="dark"] .btn-danger:disabled {
+   background: linear-gradient(135deg, desaturate(lighten(var(--bs-danger), 10%), 30%), desaturate(lighten(#d12424, 10%), 30%));
+}
+
+
+/* Alert Styling */
+.alert {
+  border-radius: 12px; /* More rounded */
+  border: 1px solid transparent; /* Base for themed border */
+  animation: fadeInDown 0.6s ease-out; /* Slightly longer animation */
+  padding: 1.25rem; /* Adjusted padding */
+}
+
+.alert-warning {
+  background-color: rgba(var(--bs-warning-rgb), 0.1);
+  color: var(--bs-warning-text-emphasis);
+  border-left: 5px solid var(--bs-warning); /* Thicker border */
+}
+[data-bs-theme="dark"] .alert-warning {
+  background-color: rgba(var(--bs-warning-rgb), 0.2);
+  color: var(--bs-warning-text-emphasis);
+  border-left-color: var(--bs-warning);
+}
+
+
+/* Delete Account Section */
+.delete-account-illustration {
+    width: 100px !important; /* Increased size */
+    height: 100px !important; /* Increased size */
+    opacity: 0.65;
+    transition: opacity 0.3s ease;
+}
+.delete-account-illustration:hover {
+    opacity: 1;
+}
+
+.alert-heading {
+  font-weight: 600;
+  color: var(--bs-emphasis-color);
+}
+
+.form-check-input {
+  width: 1.3em; /* Slightly larger */
+  height: 1.3em;
+  margin-top: 0.15em;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.form-check-input:checked {
+    background-color: var(--bs-danger);
+    border-color: var(--bs-danger);
+}
+
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); } /* Added scale */
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-25px) scale(0.95); /* Enhanced effect */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0.4); }
+  70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(var(--bs-primary-rgb), 0); } /* Pulse effect for buttons */
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--bs-primary-rgb), 0); }
+}
+.btn-pulse {
+    animation: pulse 1.5s infinite;
+}
+
+
+/* Responsive Adjustments */
+@media (max-width: 992px) { /* Adjusted breakpoint */
+    .profile-header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    #lottie-profile-icon-container {
+        margin-bottom: 1rem;
+    }
+    .button-wrapper {
+        text-align: center;
+    }
+}
+
+@media (max-width: 758px) {
+  .row {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+  }
+  .col-md-6 {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    margin-bottom: 0.5rem; /* Add some space between stacked form groups */
+  }
+  .card-body {
+    padding: 1.5rem; /* Adjusted padding */
+  }
+  .card-header {
+    padding: 1.5rem; /* Adjusted padding */
+  }
+  .d-flex.align-items-start.align-items-sm-center { /* Avatar and details stack */
+    flex-direction: column;
+    align-items: center !important;
+    text-align: center;
+  }
+  .button-wrapper label, .button-wrapper button {
+    width: 100%;
+    margin-bottom: 0.5rem !important;
+  }
+}
+
+/* Additional Animations */
+.hover-lift {
+  transition: transform 0.35s ease, box-shadow 0.35s ease; /* Smoother transition */
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px) scale(1.02); /* Slightly more lift */
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+[data-bs-theme="dark"] .hover-lift:hover {
+  box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+}
+
+
+/* Form Validation Styling */
+.is-valid {
+  border-color: var(--bs-success) !important;
+  padding-right: calc(1.5em + 0.85rem) !important; /* Adjusted for new padding */
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e"); /* BS5 success color */
+  background-repeat: no-repeat;
+  background-position: right calc(0.375em + 0.2125rem) center; /* Adjusted for new padding */
+  background-size: calc(0.75em + 0.425rem) calc(0.75em + 0.425rem); /* Adjusted for new padding */
+}
+[data-bs-theme="dark"] .is-valid {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%2320c997' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e"); /* BS5 dark success color */
+}
+
+.is-invalid {
+  border-color: var(--bs-danger) !important;
+  padding-right: calc(1.5em + 0.85rem) !important; /* Adjusted for new padding */
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e"); /* BS5 danger color */
+  background-repeat: no-repeat;
+  background-position: right calc(0.375em + 0.2125rem) center; /* Adjusted for new padding */
+  background-size: calc(0.75em + 0.425rem) calc(0.75em + 0.425rem); /* Adjusted for new padding */
+}
+[data-bs-theme="dark"] .is-invalid {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23f17374'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23f17374' stroke='none'/%3e%3c/svg%3e"); /* BS5 dark danger color */
+}
+
+
+/* Avatar Preview Animation */
+.avatar-preview-animation {
+  animation: pulse 0.8s ease-in-out; /* Smoother pulse */
+}
+
+/* Profile Card Layout Adjustments for Form and SVG */
+.profile-card-content-wrapper {
+  display: flex;
+  align-items: flex-start; /* Align items to the top */
+  gap: 2rem; /* Space between form and SVG */
+  padding: 0rem 2rem 2rem 2rem; /* Add padding to the bottom and sides, remove top as card-body has it */
+}
+
+.profile-form-container {
+  flex: 1 1 60%; /* Form takes more space, allows shrinking */
+  /* padding: 2rem; /* Padding is now on the wrapper or handled by card-body if form is direct child */
+  margin-top: 2rem; /* Added margin to push the entire form down. Adjust value as needed. */
+}
+
+.profile-svg-container {
+  flex: 1 1 40%; /* SVG takes less space, allows shrinking */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2rem; /* Add some top padding to align better if needed */
+}
+
+#profile-svg-illustration-inline {
+  max-width: 100%;
+  height: auto;
+  max-height: 350px; /* Adjust as needed */
+  object-fit: contain;
+}
+
+/* Profile Title Styling - REMOVED as title card is removed */
+/* .profile-title-container { ... } */
+/* .profile-title-container .animated-gradient-text { ... } */
+
+
+/* New Profile Details Layout Styling */
+.profile-details-layout {
+  /* Uses Bootstrap d-flex, flex-column, flex-md-row, align-items-md-start, gap-md-4, mb-4 from HTML */
+  /* On md+, items are aligned to the start of the flex container (top for row) */
+  margin-right: auto; /* Pushes content to the left */
+  margin-left: 5%; /* Reduced to shift further left */
+  /* Alternatively, for a fixed shift, use a pixel or rem value for margin-left */
+  /* e.g., margin-left: 50px; */
+  max-width: fit-content; /* Allow the container to shrink to its content */
+}
+
+.profile-avatar-section {
+  flex-shrink: 0; 
+  margin-bottom: 1rem; 
+}
+@media (min-width: 768px) { /* md breakpoint */
+  .profile-avatar-section {
+    margin-bottom: 0; 
+    margin-right: 1.5rem; 
+  }
+}
+
+
+.profile-main-content-column {
+  /* align-items-md-start from HTML will left-align content on md+ */
+}
+
+.profile-user-info {
+  /* text-md-start from HTML */
+}
+.profile-user-info h5 {
+  font-size: 1.3rem; 
+  font-weight: 600;
+}
+.profile-user-info p.text-muted {
+  font-size: 0.95rem; 
+}
+
+.profile-buttons-group {
+  /* align-items-md-start from HTML */
+  width: 100%; /* For mobile, buttons stretch */
+}
+@media (min-width: 768px) { /* md breakpoint */
+    .profile-buttons-group {
+        width: auto; /* Buttons take their own width */
+        max-width: 230px; /* Consistent max width for buttons */
+    }
+}
+
+.btn-upload-photo,
+.btn-reset-photo {
+  padding: 0.75rem 1.2rem; 
+  font-size: 0.9rem;
+}
+
+.profile-lottie-animation-container {
+  flex-shrink: 0; 
+  width: 180px; /* Match Lottie player style from HTML */
+  height: 180px; /* Match Lottie player style from HTML */
+}
+
+/* Ensure overall centering of the profile-details-layout on md+ */
+@media (min-width: 768px) {
+  .profile-details-layout {
+    /* justify-content-md-start is in HTML, so items align left within this block */
+    /* To center the block itself, its parent (.card-body) would need centering properties, */
+    /* or this block needs margin auto if it's not full width. */
+    /* The max-width: fit-content and margin auto above should handle centering. */
+    align-items: flex-start; /* Align items to the top of the row */
+  }
+  .profile-main-content-column {
+     margin-right: 1.5rem; /* Space between content column and Lottie */
+  }
+}
+
+
+/* Delete Account Card Enhancements */
+.delete-account-card {
+  background: linear-gradient(135deg, rgba(var(--bs-danger-rgb), 0.1), rgba(var(--bs-danger-rgb), 0.25));
+  border: 1px solid rgba(var(--bs-danger-rgb), 0.3);
+  box-shadow: 0 8px 25px rgba(var(--bs-danger-rgb), 0.15);
+}
+
+[data-bs-theme="dark"] .delete-account-card {
+  background: linear-gradient(135deg, rgba(var(--bs-danger-rgb), 0.2), rgba(var(--bs-danger-rgb), 0.35));
+  border: 1px solid rgba(var(--bs-danger-rgb), 0.4);
+  box-shadow: 0 8px 25px rgba(var(--bs-danger-rgb), 0.25);
+}
+
+
+.delete-account-card .card-header {
+  border-bottom: none !important; /* Remove black line from card header */
+  padding-bottom: 0.75rem; /* Adjust padding */
+  padding-top: 1.25rem;
+  color: var(--bs-danger); /* Make header text more prominent red */
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+[data-bs-theme="dark"] .delete-account-card .card-header {
+  color: var(--bs-danger-text-emphasis); /* Ensure good contrast in dark mode */
+}
+
+
+.delete-card-body-flex {
+  display: flex;
+  align-items: center; /* Vertically align items */
+  gap: 1.5rem; /* Space between form and Lottie */
+  padding-top: 1rem; /* Adjust padding after header change */
+}
+
+.delete-form-container {
+  flex-grow: 1; /* Form takes available space */
+  max-width: calc(100% - 150px - 1.5rem); /* Adjust based on Lottie width and gap */
+}
+
+.delete-lottie-container {
+  flex-shrink: 0;
+  width: 130px; /* Adjust size as needed */
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#lottie-delete-icon {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.delete-warning-alert {
+  border: none !important; /* Remove any border from the alert itself */
+  padding: 1.25rem; 
+  box-shadow: 0 6px 20px rgba(var(--bs-danger-rgb), 0.2);
+  background: linear-gradient(145deg, rgba(var(--bs-warning-rgb), 0.15), rgba(var(--bs-warning-rgb), 0.05));
+  border-radius: 12px; /* Match card radius */
+}
+[data-bs-theme="dark"] .delete-warning-alert {
+    background: linear-gradient(145deg, rgba(var(--bs-warning-rgb), 0.25), rgba(var(--bs-warning-rgb), 0.1));
+    box-shadow: 0 6px 20px rgba(var(--bs-danger-rgb), 0.3);
+}
+
+
+.delete-warning-title {
+  font-size: 1.1rem; /* Slightly larger font */
+  font-weight: 700; /* Bolder */
+  color: var(--bs-danger-text-emphasis); /* Use theme color for stronger warning */
+  text-shadow: 0 1px 1px rgba(0,0,0,0.1); 
+  margin-bottom: 0.35rem !important; /* Tighter spacing */
+}
+[data-bs-theme="dark"] .delete-warning-title {
+  color: var(--bs-warning); /* Brighter warning for dark theme */
+}
+
+
+/* Responsive adjustments for button and lottie layout */
+@media (max-width: 767px) { /* Mobil cihazlar (sm and below) */
+  .profile-details-layout {
+    /* Already flex-column, align-items-center by default from Bootstrap classes */
+    gap: 1rem; /* Reduce gap on mobile */
+  }
+  .profile-user-info {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .profile-buttons-group {
+    flex-direction: column; /* Ensure buttons stack vertically */
+    width: 80%; /* Limit width of button stack */
+    margin: 0 auto; /* Center the stack */
+  }
+  .btn-upload-photo,
+  .btn-reset-photo {
+    width: 100%; /* Buttons take full width of their container */
+    min-width: unset; /* Remove min-width on mobile */
+  }
+  .profile-lottie-animation-container {
+    margin-top: 0.5rem;
+    width: 80px; /* Slightly smaller Lottie on mobile */
+    height: 80px;
+  }
+  .delete-card-body-flex {
+    flex-direction: column-reverse; /* Stack Lottie above form on mobile */
+  }
+  .delete-form-container {
+    max-width: 100%;
+  }
+  .delete-lottie-container {
+    margin-bottom: 1rem;
+    width: 100px;
+    height: 100px;
+  }
+}
+
+/* Keyframes for shimmer animation - from upload_audio.html */
+@keyframes shimmer-text-dynamic { 
+  0% { background-position: 200% center; } 
+  100% { background-position: -200% center; } 
+}

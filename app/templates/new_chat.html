@@ -1,0 +1,693 @@
+{% extends "base.html" %}
+
+{% block title %}Spark a New Dialogue - SmartNotAI{% endblock %}
+
+{% block extra_head %}
+  {# Font Awesome #}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  {# Select2 CSS #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/select2/select2.css') }}">
+
+  <style>
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes subtleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes shimmer-text-dynamic { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+
+    /* Vanta Container Styling */
+    #vanta-bg-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+    }
+
+    /* Page Container */
+    .new-chat-page-container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 70px); /* Adjust if navbar height differs */
+      padding: 2.5rem; /* Increased padding */
+      overflow-x: hidden; /* Prevent horizontal scroll with wide layouts */
+    }
+
+    /* Main Layout - Flex container for two cards */
+    .new-chat-layout {
+      display: flex;
+      gap: 2rem; /* Increased gap */
+      max-width: 1300px; /* Increased max-width */
+      width: 100%;
+      animation: fadeIn 0.9s ease-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Styling for individual panes as cards */
+    .new-chat-info-pane,
+    .new-chat-form-container {
+      border-radius: 22px; /* Softer, more modern radius */
+      overflow: hidden;
+      padding: 3rem; /* Uniform padding */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+    }
+
+    [data-bs-theme="dark"] .new-chat-info-pane,
+    [data-bs-theme="dark"] .new-chat-form-container {
+      background: rgba(35, 40, 80, 0.75);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(var(--bs-light-rgb), 0.12);
+      box-shadow: 0 14px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(var(--bs-light-rgb),0.05);
+    }
+    /* Differentiate Info Pane - Dark Theme */
+    [data-bs-theme="dark"] .new-chat-info-pane {
+      background: rgba(40, 45, 90, 0.8); /* Slightly different tint */
+      border-left: 3px solid var(--bs-primary);
+    }
+
+    [data-bs-theme="light"] .new-chat-info-pane,
+    [data-bs-theme="light"] .new-chat-form-container {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(var(--bs-dark-rgb), 0.07);
+      box-shadow: 0 14px 45px rgba(50, 50, 93, 0.1), 0 8px 20px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(var(--bs-dark-rgb),0.03);
+    }
+    /* Differentiate Info Pane - Light Theme */
+    [data-bs-theme="light"] .new-chat-info-pane {
+      background: rgba(248, 250, 255, 0.75); /* Slightly different tint */
+      border-left: 3px solid var(--bs-primary);
+    }
+    
+    .new-chat-info-pane:hover,
+    .new-chat-form-container:hover {
+        transform: translateY(-5px);
+    }
+    [data-bs-theme="dark"] .new-chat-info-pane:hover,
+    [data-bs-theme="dark"] .new-chat-form-container:hover {
+        box-shadow: 0 18px 55px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(var(--bs-light-rgb),0.08);
+    }
+    [data-bs-theme="light"] .new-chat-info-pane:hover,
+    [data-bs-theme="light"] .new-chat-form-container:hover {
+        box-shadow: 0 18px 55px rgba(50, 50, 93, 0.15), 0 10px 25px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(var(--bs-dark-rgb),0.05);
+    }
+
+
+    /* Info Pane (Left) */
+    .new-chat-info-pane {
+      flex: 0 0 40%; /* Adjusted flex-basis */
+      align-items: center;
+      text-align: center;
+      animation: slideInLeft 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .new-chat-info-pane #lottie-main-animation {
+      width: 100%;
+      max-width: 300px; /* Slightly smaller for balance */
+      height: auto;
+      margin-bottom: 1.8rem;
+      animation: subtleBob 6s ease-in-out infinite;
+    }
+    .animated-gradient-text {
+      background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer-text-dynamic 5s ease-in-out infinite;
+      display: inline-block;
+    }
+    /* Specific styling for the main H1 title's gradient */
+    .new-chat-info-pane h1.animated-gradient-text {
+      /* Blue-purple gradient */
+      background: linear-gradient(90deg, #5e72e4, #8965e0, #5e72e4); /* Example: Indigo to Purple */
+      background-size: 250% auto;
+      animation: shimmer-text-dynamic 5s ease-in-out infinite;
+      font-weight: 700;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent; /* Fallback */
+      display: inline-block;
+    }
+    [data-bs-theme="dark"] .animated-gradient-text { /* General rule for other animated texts */
+      background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+      background-size: 200% auto; 
+      animation-name: shimmer-text-dynamic;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    [data-bs-theme="dark"] .new-chat-info-pane h1.animated-gradient-text { /* Dark theme specific for H1 */
+      /* Blue-purple gradient for dark theme */
+      background: linear-gradient(90deg, #6b8cff, #a07cff, #6b8cff); /* Lighter blue to lighter purple */
+      background-size: 250% auto;
+      animation: shimmer-text-dynamic 5s ease-in-out infinite;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent; /* Fallback */
+    }
+    .new-chat-info-pane h1 { 
+      font-size: 1.9rem; /* Further reduced font size */
+      font-weight: 700; 
+      margin-bottom: 1rem; 
+      white-space: nowrap; /* Ensure single line */
+    }
+    .new-chat-info-pane p { font-size: 1rem; color: var(--bs-secondary-text-emphasis); max-width: 380px; line-height: 1.7; }
+
+    /* Form Container (Right) */
+    .new-chat-form-container {
+      flex: 1;
+      animation: slideInRight 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.1s;
+      animation-fill-mode: backwards;
+    }
+    .new-chat-form-header { display: flex; align-items: center; margin-bottom: 2.8rem; }
+    .new-chat-form-header #lottie-decorative-animation { width: 55px; height: 55px; margin-right: 1.2rem; }
+    .new-chat-form-header h2 { font-size: 1.75rem; font-weight: 600; }
+
+    /* Standard Form Group Styling */
+    .form-group-standard {
+        position: relative;
+        margin-bottom: 1.8rem; /* Increased margin */
+    }
+    .form-group-standard .form-label {
+        font-weight: 500;
+        margin-bottom: 0.6rem; /* Increased margin */
+        color: var(--bs-body-color);
+        display: flex;
+        align-items: center;
+        font-size: 0.9rem;
+    }
+    .form-group-standard .form-label svg {
+        margin-right: 0.5rem; /* Further increased margin for better spacing */
+        color: var(--bs-secondary);
+        font-size: 0.95em;
+    }
+    .form-group-standard .select2-container--bootstrap-5 .select2-selection--single {
+        min-height: calc(3.8rem + 2px); /* Increased height */
+        padding: 1.1rem .75rem 1.1rem 2.8rem; /* Adjusted padding for icon */
+        border-radius: 0.6rem; /* Softer radius */
+        background-color: var(--bs-body-bg);
+        border: 1px solid var(--bs-border-color);
+        display: flex; align-items: center;
+        box-shadow: inset 0 1px 3px rgba(var(--bs-black-rgb), 0.06); 
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    [data-bs-theme="dark"] .form-group-standard .select2-container--bootstrap-5 .select2-selection--single {
+        background-color: var(--bs-tertiary-bg);
+        border: 1px solid var(--bs-border-color-translucent);
+        box-shadow: inset 0 1px 3px rgba(var(--bs-black-rgb), 0.2); 
+    }
+    .form-group-standard .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+        padding-left: 0.2rem !important; /* Added small left padding to prevent clash with icon */
+        line-height: calc(3.8rem - 2.2rem); /* Adjusted for new height */
+        color: var(--bs-body-color);
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block;
+    }
+    .form-group-standard .select2-container--bootstrap-5 .select2-selection--single .select2-selection__placeholder {
+        color: var(--bs-secondary);
+    }
+    .form-group-standard .select2-container--bootstrap-5 .select2-selection--single .select2-selection__arrow {
+        height: calc(3.8rem); /* Match new select height */
+    }
+    .form-group-standard .select2-container--bootstrap-5.select2-container--open .select2-selection--single {
+        border-color: var(--bs-primary);
+        box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.18);
+    }
+    .form-group-standard .input-field-icon {
+        position: absolute; left: 1rem; top: 50%; 
+        transform: translateY(-50%); color: var(--bs-secondary);
+        transition: color 0.2s ease-in-out; z-index: 3; pointer-events: none;
+        font-size: 0.95rem;
+    }
+     .form-group-standard.has-value .input-field-icon,
+     .form-group-standard .select2-container--bootstrap-5.select2-container--open ~ .input-field-icon {
+        color: var(--bs-primary);
+    }
+
+    .select2-results__option {
+      /* overflow: hidden; text-overflow: ellipsis; */ /* Removed to allow wrapping */
+      white-space: normal; /* Allow text to wrap to multiple lines */
+      word-wrap: break-word; /* Break long words that would overflow */
+      display: block; /* Ensure it behaves as a block element */
+      padding: 0.6rem 1rem; /* Adjusted padding for better spacing and readability */
+      transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; /* Smooth transition for hover */
+    }
+    .select2-dropdown {
+        overflow-x: hidden !important; box-sizing: border-box; width: 100% !important;
+        border-radius: 0.6rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        max-height: 300px; /* Limit the dropdown height */
+        overflow-y: auto; /* Enable vertical scrolling on the main dropdown container */
+        display: flex; /* Added to help child fill height */
+        flex-direction: column; /* Added to help child fill height */
+    }
+    .select2-results { /* The container for the ul of options */
+        display: flex; /* Added */
+        flex-direction: column; /* Added */
+        flex-grow: 1; /* Allow it to take available space */
+        overflow: hidden; /* Prevent internal scrollbars if ul handles it */
+    }
+    .select2-results__options { /* This is typically the <ul> element */
+        max-height: 100%; /* Allow it to use the parent's max-height */
+        overflow-y: auto; /* Ensure this specific list is scrollable if content overflows */
+        /* This might be redundant if .select2-dropdown's overflow works, but can help in some cases */
+    }
+    [data-bs-theme="dark"] .select2-dropdown {
+        box-shadow: 0 5px 15px rgba(0,0,0,0.25);
+        background-color: var(--bs-tertiary-bg);
+        border-color: var(--bs-border-color-translucent);
+    }
+    .select2-container--open .select2-dropdown { left: 0; }
+
+    /* Hover effect for Select2 options */
+    .select2-container--bootstrap-5 .select2-results__option--highlighted {
+      background-color: rgba(var(--bs-primary-rgb), 0.1); /* Lighter primary color for hover */
+      color: var(--bs-primary); /* Primary color for text on hover */
+    }
+    [data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-results__option--highlighted {
+      background-color: rgba(var(--bs-primary-rgb), 0.2); /* Slightly more opaque for dark theme */
+      color: var(--bs-light); /* Light text on dark theme hover */
+    }
+
+    /* Style for selected option in the dropdown (if different from highlighted) */
+    /* This ensures the currently selected item in the list stands out if it's not being hovered */
+    .select2-container--bootstrap-5 .select2-results__option[aria-selected="true"]:not(.select2-results__option--highlighted) {
+        background-color: rgba(var(--bs-primary-rgb), 0.05); /* Very subtle background for selected */
+        color: var(--bs-body-color); /* Regular text color */
+        font-weight: 500; /* Slightly bolder */
+    }
+    [data-bs-theme="dark"] .select2-container--bootstrap-5 .select2-results__option[aria-selected="true"]:not(.select2-results__option--highlighted) {
+        background-color: rgba(var(--bs-light-rgb), 0.05); /* Subtle light background on dark theme */
+        color: var(--bs-body-color);
+        font-weight: 500;
+    }
+
+
+    /* Standard Input Styling (Subject Input) */
+    .subject-input-group {
+      display: flex; 
+      align-items: center;
+      position: relative; /* For icon positioning */
+    }
+     .subject-input-group .form-control {
+       height: calc(3.8rem + 2px); /* Match select height */
+       line-height: 1.25;
+       padding: 1.1rem 0.75rem 1.1rem 2.8rem; /* Adjusted padding for icon */
+       background-color: var(--bs-body-bg); 
+       border: 1px solid var(--bs-border-color); 
+       border-radius: 0.6rem; /* Consistent radius */
+       flex-grow: 1;
+       box-shadow: inset 0 1px 3px rgba(var(--bs-black-rgb), 0.06);
+       transition: border-color 0.2s ease, box-shadow 0.2s ease;
+     }
+     /* Icon for subject input, positioned absolutely within the group */
+     .subject-input-group > i.input-field-icon {
+       position: absolute; left: 1rem; top: 50%; 
+       transform: translateY(-50%); color: var(--bs-secondary);
+       transition: color 0.2s ease-in-out; z-index: 3; pointer-events: none;
+       font-size: 0.95rem;
+     }
+     [data-bs-theme="dark"] .subject-input-group .form-control {
+        background-color: var(--bs-tertiary-bg); 
+        border: 1px solid var(--bs-border-color-translucent);
+        box-shadow: inset 0 1px 3px rgba(var(--bs-black-rgb), 0.2);
+    }
+     .subject-input-group .form-control:focus {
+      border-color: var(--bs-primary);
+      box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.18), inset 0 1px 3px rgba(var(--bs-black-rgb), 0.06);
+      background-color: var(--bs-body-bg); /* Ensure bg doesn't change too drastically */
+      position: relative; z-index: 2; 
+    }
+    [data-bs-theme="dark"] .subject-input-group .form-control:focus {
+        background-color: var(--bs-tertiary-bg);
+    }
+     .subject-input-group .form-control::placeholder { 
+       color: var(--bs-secondary); 
+       opacity: 0.8;
+     }
+     /* Focus/State color changes for subject input icon */
+     .subject-input-group .form-control:focus + .input-field-icon,
+     .subject-input-group .form-control:not(:placeholder-shown) + .input-field-icon {
+       color: var(--bs-primary);
+     }
+    
+    /* Common focus/state for icons in select and text inputs */
+    .form-group-standard .select2-container--bootstrap-5.select2-container--open ~ .input-field-icon,
+    .form-group-standard.has-value .input-field-icon {
+        color: var(--bs-primary);
+    }
+
+
+    .form-text-custom { 
+      font-size: 0.85rem; 
+      color: var(--bs-gray-600); 
+      padding-left: 0.25rem; /* Align with input fields */
+      margin-top: 0.4rem; 
+    }
+    [data-bs-theme="dark"] .form-text-custom {
+      color: var(--bs-gray-500);
+    }
+
+
+    /* Buttons */
+    .btn-submit-chat { 
+      background: linear-gradient(120deg, var(--bs-primary), var(--bs-info)); 
+      border: none; color: white; 
+      padding: 1rem 2.2rem; /* Increased padding */
+      border-radius: 12px; /* Softer radius */
+      font-weight: 600; 
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1); 
+      box-shadow: 0 6px 18px rgba(var(--bs-primary-rgb), 0.25), 0 0 0 0 rgba(var(--bs-primary-rgb), 0.3);
+      width: 100%; 
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex; /* Added for better icon alignment and spacing */
+      align-items: center; /* Added for better icon alignment */
+      justify-content: center; /* Added for better icon alignment */
+    }
+    .btn-submit-chat i { /* Target icon specifically */
+        margin-right: 0.75rem; /* Increased space between icon and text */
+    }
+    .btn-submit-chat:hover { 
+      transform: translateY(-4px) scale(1.02); 
+      box-shadow: 0 10px 28px rgba(var(--bs-primary-rgb), 0.35), 0 0 0 3px rgba(var(--bs-primary-rgb), 0.1);
+      background: linear-gradient(120deg, var(--bs-info), var(--bs-primary)); 
+    }
+    .btn-submit-chat:active {
+        transform: translateY(-1px) scale(0.99);
+        box-shadow: 0 4px 15px rgba(var(--bs-primary-rgb), 0.2);
+    }
+
+    .btn-cancel-chat { 
+      background-color: transparent; 
+      border: 1px solid var(--bs-border-color); 
+      color: var(--bs-body-color); 
+      padding: 1rem 2.2rem; 
+      border-radius: 12px; 
+      font-weight: 500; 
+      transition: all 0.3s ease; 
+      width: 100%; 
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: inline-flex; /* Added for better icon alignment and spacing */
+      align-items: center; /* Added for better icon alignment */
+      justify-content: center; /* Added for better icon alignment */
+    }
+    .btn-cancel-chat i { /* Target icon specifically */
+        margin-right: 0.75rem; /* Increased space between icon and text */
+    }
+    [data-bs-theme="dark"] .btn-cancel-chat { 
+      border-color: var(--bs-gray-700); 
+      color: var(--bs-gray-300); 
+    }
+    .btn-cancel-chat:hover { 
+      background-color: var(--bs-gray-100); 
+      border-color: var(--bs-gray-400); 
+      transform: translateY(-3px); 
+      color: var(--bs-dark);
+    }
+    [data-bs-theme="dark"] .btn-cancel-chat:hover { 
+      background-color: var(--bs-gray-750); /* Custom dark hover */
+      border-color: var(--bs-gray-600); 
+      color: var(--bs-light);
+    }
+    .button-group-custom { display: flex; gap: 1.2rem; margin-top: 3.8rem; /* Increased margin-top */ }
+
+    /* Responsive */
+    @media (max-width: 1199px) { /* Adjusted breakpoint for better card stacking */
+        .new-chat-layout { 
+            flex-direction: column; 
+            gap: 1.5rem; /* Reduced gap for stacked view */
+        }
+        .new-chat-info-pane { 
+            flex: 0 0 auto; 
+            padding: 2.5rem 2rem; /* Adjusted padding */
+        }
+        .new-chat-form-container { 
+            padding: 2.5rem 2rem; /* Adjusted padding */
+        }
+    }
+    @media (max-width: 992px) {
+      .new-chat-info-pane #lottie-main-animation { max-width: 250px; }
+      .new-chat-info-pane h1 { font-size: 1.9rem; }
+      .new-chat-form-header h2 { font-size: 1.6rem; }
+    }
+    @media (max-width: 767px) {
+        .new-chat-page-container { padding: 1.5rem; }
+        .new-chat-info-pane, .new-chat-form-container { padding: 2rem 1.5rem; border-radius: 18px; }
+        .new-chat-info-pane #lottie-main-animation { max-width: 220px; }
+    }
+    @media (max-width: 576px) {
+        .new-chat-page-container { padding: 1rem; }
+        .new-chat-info-pane, .new-chat-form-container { padding: 1.8rem 1.2rem; border-radius: 16px;}
+        .button-group-custom { flex-direction: column; gap: 0.8rem; }
+        .btn-submit-chat, .btn-cancel-chat { padding: 0.9rem 1.5rem; font-size: 0.9rem;}
+        .new-chat-info-pane h1 { font-size: 1.6rem; }
+        .new-chat-form-header h2 { font-size: 1.3rem; }
+        .new-chat-form-header #lottie-decorative-animation { width: 45px; height: 45px; margin-right: 0.8rem; }
+        .form-group-standard .select2-container--bootstrap-5 .select2-selection--single,
+        .subject-input-group .form-control {
+            min-height: calc(3.5rem + 2px);
+            padding-top: 0.9rem; padding-bottom: 0.9rem;
+        }
+        .form-group-standard .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+            line-height: calc(3.5rem - 1.8rem);
+        }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+{# Vanta background container - Place it right after content block starts #}
+
+
+<div class="new-chat-page-container">
+  <div class="new-chat-layout">
+    <div class="new-chat-info-pane">
+      <lottie-player id="lottie-main-animation" src="{{ url_for('static', filename='img/ani.json') }}" background="transparent" speed="1" loop autoplay></lottie-player>
+      <h1 class="animated-gradient-text">Yeni Bir Sohbet Başlatın</h1>
+      <p>Yapay zekamızla bir sonraki içgörülü sohbetinizi başlatmak için bir ses veya PDF dosyası seçin ve net bir konu belirleyin.</p>
+    </div>
+
+    <div class="new-chat-form-container">
+      <div class="new-chat-form-header">
+        <lottie-player id="lottie-decorative-animation" src="{{ url_for('static', filename='img/ani2.json') }}" background="transparent" speed="1" loop autoplay></lottie-player>
+        <h2 class="animated-gradient-text">Yeni Sohbet Oluştur</h2>
+      </div>
+      <form method="post" id="newChatForm">
+        {# Chat Source Type Selection #}
+        <div class="form-group-standard">
+          <label class="form-label"><i class="fas fa-cogs"></i> Sohbet Kaynağı Türü</label>
+          <div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="chat_source_type" id="sourceTypeAudio" value="audio" checked>
+              <label class="form-check-label" for="sourceTypeAudio">Ses Dosyası</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="chat_source_type" id="sourceTypePdf" value="pdf">
+              <label class="form-check-label" for="sourceTypePdf">PDF Dosyası</label>
+            </div>
+          </div>
+        </div>
+
+        {# Audio File Selection - Standard Label #}
+        <div class="form-group-standard" id="audioFileGroup">
+          <label for="audioFileSelect" class="form-label">
+              <i class="fas fa-file-audio"></i> Ses Dosyası Seçin
+          </label>
+          <div style="position:relative;">
+              <i class="fas fa-file-audio input-field-icon"></i>
+              <select id="audioFileSelect"
+                      name="audio_file_id"
+                      class="select2">
+                <option value=""></option>
+                {% for af in audio_files %}
+                <option value="{{ af.id }}">
+                  {{ af.orjinal_filename }} ({{ af.created_at.strftime('%d %b %Y') }})
+                </option>
+                {% endfor %}
+              </select>
+          </div>
+        </div>
+
+        {# PDF File Selection - Standard Label #}
+        <div class="form-group-standard" id="pdfFileGroup" style="display: none;">
+          <label for="pdfFileSelect" class="form-label">
+              <i class="fas fa-file-pdf"></i> PDF Dosyası Seçin
+          </label>
+          <div style="position:relative;">
+              <i class="fas fa-file-pdf input-field-icon"></i>
+              <select id="pdfFileSelect"
+                      name="pdf_file_id"
+                      class="select2">
+                <option value=""></option>
+                {% for pf in pdf_files %} {# Assuming pdf_files is passed from the route #}
+                <option value="{{ pf.id }}">
+                  {{ pf.orjinal_filename }} ({{ pf.created_at.strftime('%d %b %Y') }})
+                </option>
+                {% endfor %}
+              </select>
+          </div>
+        </div>
+
+        {# Subject Input - Using Flexbox for Icon Alignment #}
+        <div class="form-group-standard subject-input-group">
+           <i class="fas fa-pencil-alt input-field-icon"></i> 
+           <input type="text"
+                 id="subjectInput"
+                 name="subject"
+                 class="form-control"
+                 placeholder="Sohbet Konusu"
+                 maxlength="200"
+                 required>
+        </div>
+        <div class="form-text form-text-custom" style="padding-left: 0; margin-top: 0.3rem;">
+          Net bir konu, bu sohbeti daha sonra bulmanıza yardımcı olur. (ör. "Proje Alfa Başlangıç Toplantısı")
+        </div>
+
+        <div class="button-group-custom">
+          <button type="submit" class="btn btn-submit-chat">
+            <i class="fas fa-paper-plane"></i>Sohbet Oluştur
+          </button>
+          <a href="{{ url_for('main.chats') }}" class="btn btn-cancel-chat">
+            <i class="fas fa-times"></i>İptal
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  {# Ensure jQuery is loaded before Select2 #}
+  <script src="{{ url_for('static', filename='assets/vendor/libs/jquery/jquery.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/vendor/libs/select2/select2.js') }}"></script>
+  <script>
+    $(document).ready(function() {
+      const audioSelect = $('#audioFileSelect');
+      const pdfSelect = $('#pdfFileSelect');
+      const subjectInput = $('#subjectInput');
+      const audioFileGroup = $('#audioFileGroup');
+      const pdfFileGroup = $('#pdfFileGroup');
+      
+      // Re-initialize Vanta on theme change (if you have this function)
+      // ... (Vanta theme change logic)
+
+      function initializeSelect2(element, placeholderText, iconClass) {
+        element.select2({
+          placeholder: placeholderText,
+          width: '100%',
+          dropdownParent: element.closest('.form-group-standard'),
+          theme: "bootstrap-5",
+          allowClear: true
+        }).on('select2:select select2:unselect', function() {
+            updateSelect2IconColor($(this));
+        }).on('select2:open', function () {
+            $(this).siblings('.input-field-icon').css('color', 'var(--bs-primary)');
+            $(this).closest('.form-group-standard').addClass('has-value');
+        }).on('select2:close', function () {
+            updateSelect2IconColor($(this));
+        });
+        updateSelect2IconColor(element); // Initial state
+      }
+
+      initializeSelect2(audioSelect, "-- Bir ses kaydı seçin --", "fa-file-audio");
+      initializeSelect2(pdfSelect, "-- Bir PDF dosyası seçin --", "fa-file-pdf");
+
+      // Function to update Select2 icon color based on value/focus
+      function updateSelect2IconColor(selectElement) {
+          const parentDiv = selectElement.closest('.form-group-standard');
+          const icon = parentDiv.find('.input-field-icon');
+          const isOpen = parentDiv.find('.select2-container--open').length > 0;
+          if ((selectElement.val() && selectElement.val() !== "") || isOpen) {
+              icon.css('color', 'var(--bs-primary)');
+              parentDiv.addClass('has-value');
+          } else {
+              icon.css('color', 'var(--bs-secondary)');
+              parentDiv.removeClass('has-value');
+          }
+      }
+
+      // Handle chat source type change
+      $('input[name="chat_source_type"]').change(function() {
+        if (this.value === 'audio') {
+          audioFileGroup.show();
+          pdfFileGroup.hide();
+          audioSelect.prop('required', true);
+          pdfSelect.prop('required', false).val(null).trigger('change'); // Clear and unrequire PDF select
+        } else if (this.value === 'pdf') {
+          pdfFileGroup.show();
+          audioFileGroup.hide();
+          pdfSelect.prop('required', true);
+          audioSelect.prop('required', false).val(null).trigger('change'); // Clear and unrequire Audio select
+        }
+        // Re-validate form if using a validation library that needs it
+      });
+
+      // Initial state based on checked radio OR prefill values
+      const prefillSourceType = "{{ prefill_source_type or '' }}";
+      const prefillSourceId = "{{ prefill_source_id or '' }}";
+
+      if (prefillSourceType === 'audio') {
+        $('#sourceTypeAudio').prop('checked', true);
+        // No need to trigger change here, it will be triggered after all prefill logic
+      } else if (prefillSourceType === 'pdf') {
+        $('#sourceTypePdf').prop('checked', true);
+        // No need to trigger change here
+      }
+
+      // Trigger change on the radio buttons to apply initial show/hide and required logic
+      // This will correctly set up the form based on either default 'audio' or prefilled type
+      $('input[name="chat_source_type"]:checked').trigger('change');
+
+      // Now, pre-select the file if ID is provided
+      if (prefillSourceType === 'audio' && prefillSourceId) {
+        audioSelect.val(prefillSourceId).trigger('change.select2'); // Use 'change.select2' for Select2
+        updateSelect2IconColor(audioSelect); // Explicitly update icon color
+      } else if (prefillSourceType === 'pdf' && prefillSourceId) {
+        pdfSelect.val(prefillSourceId).trigger('change.select2'); // Use 'change.select2' for Select2
+        updateSelect2IconColor(pdfSelect); // Explicitly update icon color
+      }
+
+
+      // --- Text Input Floating Label & Icon Color ---
+      function updateTextInputState(inputElement) {
+          const icon = inputElement.siblings('.input-field-icon');
+          if (inputElement.is(':focus') || inputElement.val() !== '') {
+               icon.css('color', 'var(--bs-primary)');
+          } else {
+               icon.css('color', 'var(--bs-secondary)');
+          }
+      }
+      subjectInput.on('focus blur input', function() {
+          updateTextInputState($(this));
+      });
+      updateTextInputState(subjectInput); // Initial check
+
+      // Form submission: ensure only one file ID is sent or correctly named
+      $('#newChatForm').submit(function() {
+        const sourceType = $('input[name="chat_source_type"]:checked').val();
+        if (sourceType === 'audio') {
+          pdfSelect.prop('disabled', true); // Disable to prevent submission
+          audioSelect.prop('disabled', false);
+        } else if (sourceType === 'pdf') {
+          audioSelect.prop('disabled', true); // Disable to prevent submission
+          pdfSelect.prop('disabled', false);
+        }
+        return true; // Proceed with submission
+      });
+
+    });
+  </script>
+{% endblock %}

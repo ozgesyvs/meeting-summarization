@@ -1,0 +1,182 @@
+
+
+
+<!-- Navbar -->
+<nav
+  class="layout-navbar container-fluid navbar-detached navbar navbar-expand-xl align-items-center bg-navbar-theme"
+  id="layout-navbar">
+  <div class="layout-menu-toggle navbar-nav align-items-xl-center me-3 me-xl-0 d-xl-none">
+    <a class="nav-item nav-link px-0 me-xl-6" href="javascript:void(0)">
+      <i class="icon-base ti tabler-menu-2 icon-md"></i>
+    </a>
+  </div>
+
+  <div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
+    <div class="navbar-nav align-items-center">
+      <!---
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item" style="margin-right: 10px;">
+          
+            <a class="btn btn-label-primary btn-sm waves-effect" href="javascript:void(0);">
+              <i class="menu-icon icon-base ti tabler-users-group"></i>Summarize New Meeting
+            </a>
+        </li>
+        <li class="nav-item"  style="margin-right: 10px;">
+          
+          <a class="btn btn-label-primary btn-sm waves-effect" href="javascript:void(0);">
+            <i class="menu-icon icon-base ti tabler-message-circle-plus"></i>New Chat
+          </a>
+        </li>
+      </ul> -->
+
+    </div>
+    <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+      {% if current_user.is_authenticated %}
+<!-- Notification Dropdown -->
+
+        <li class="nav-item dropdown-notifications navbar-dropdown dropdown me-3 me-xl-2">
+          <a class="nav-link dropdown-toggle hide-arrow btn btn-icon btn-text-secondary rounded-pill"
+             href="javascript:void(0);"
+             data-bs-toggle="dropdown"
+             data-bs-auto-close="outside"
+             aria-expanded="false">
+            <span class="position-relative">
+              <i class="icon-base ti tabler-bell icon-22px text-heading"></i>
+              <span class="badge rounded-pill bg-danger badge-dot badge-notifications border"></span>
+            </span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end p-0">
+            <!-- Notifications header -->
+            <li class="dropdown-menu-header border-bottom">
+              <div class="dropdown-header d-flex align-items-center py-3">
+                <h6 class="mb-0 me-auto">Notification</h6>
+                <div class="d-flex align-items-center h6 mb-0">
+                  <span class="badge bg-label-primary me-2">1 New</span>
+                  <a href="javascript:void(0)" class="dropdown-notifications-all p-2 btn btn-icon"
+                     data-bs-toggle="tooltip"
+                     data-bs-placement="top"
+                     title="Mark all as read">
+                    <i class="icon-base ti tabler-mail-opened text-heading"></i>
+                  </a>
+                </div>
+              </div>
+            </li>
+            <!-- Example notification item -->
+            <li class="dropdown-notifications-list scrollable-container">
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item list-group-item-action dropdown-notifications-item">
+                  <div class="d-flex">
+                    <div class="flex-shrink-0 me-3">
+                      <div class="avatar">
+                        <img src="{{ url_for('static', filename='icons/notification.png') }}" alt class="rounded-circle" />
+                      </div>
+                    </div>
+                    <div class="flex-grow-1">
+                      <h6 class="small mb-1">Congrats, {{ current_user.username }}!</h6>
+                      <small class="mb-1 d-block text-body">You have a new badge.</small>
+                      <small class="text-body-secondary">1h ago</small>
+                    </div>
+                    <div class="flex-shrink-0 dropdown-notifications-actions">
+                      <a href="javascript:void(0)" class="dropdown-notifications-read">
+                        <span class="badge badge-dot"></span>
+                      </a>
+                      <a href="javascript:void(0)" class="dropdown-notifications-archive">
+                        <span class="icon-base ti tabler-x"></span>
+                      </a>
+                    </div>
+                  </div>
+                </li>
+                <!-- Add more notification items as needed -->
+              </ul>
+            </li>
+            <li class="border-top">
+              <div class="d-grid p-4">
+                <a class="btn btn-primary btn-sm d-flex" href="javascript:void(0);">
+                  <small class="align-middle">View all notifications</small>
+                </a>
+              </div>
+            </li>
+          </ul>
+        </li>
+        
+
+        <!-- User Dropdown -->
+        <li class="nav-item navbar-dropdown dropdown-user dropdown">
+          <a class="nav-link dropdown-toggle hide-arrow p-0"
+             href="javascript:void(0);"
+             data-bs-toggle="dropdown">
+            <div class="avatar avatar-online">
+              <img
+              src="{{ url_for('static', filename=current_user.photo) }}"
+              alt="Avatar"
+              class="rounded-circle"
+              style="max-width: 200px;"
+              onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/avatar.png') }}';"/>
+
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+              <a class="dropdown-item mt-0" href="{{ url_for('main.profile') }}">
+                <div class="d-flex align-items-center">
+                  <div class="flex-shrink-0 me-2">
+                    <div class="avatar avatar-online">
+                      <img
+                        src="{{ url_for('static', filename=current_user.photo) }}"
+                        alt="Avatar"
+                        class="rounded-circle"
+                        style="max-width: 200px;"
+                        onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/avatar.png') }}';"/>
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <h6 class="mb-0">{{ current_user.name }}</h6>
+                    <small class="text-body-secondary">{{ current_user.role or 'User' }}</small>
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li>
+              <div class="dropdown-divider my-1 mx-n2"></div>
+            </li>
+            <li>
+              <a class="dropdown-item" href="{{ url_for('main.edit_profile') }}">
+                <i class="icon-base ti tabler-user-edit me-3 icon-md"></i>
+                <span class="align-middle">Profili Düzenle</span>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" href="{{ url_for('main.change_password') }}">
+                <i class="icon-base ti tabler-settings me-3 icon-md"></i>
+                <span class="align-middle">Şifreyi Değiştir</span> <!-- Updated text -->
+              </a>
+            </li>
+            <li>
+              <div class="dropdown-divider my-1 mx-n2"></div>
+            </li>
+            <li>
+              <div class="d-grid px-2 pt-2 pb-1">
+                <a class="btn btn-sm btn-danger d-flex" href="{{ url_for('main.logout') }}">
+                  <small class="align-middle">Çıkış</small>
+                  <i class="icon-base ti tabler-logout ms-2 icon-14px"></i>
+                </a>
+              </div>
+            </li>
+          </ul>
+        </li>
+      {% else %}
+        <!-- If user is not authenticated, show Login and Register links -->
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('main.login') }}">
+            <i class="icon-base ti tabler-login-2 me-2"></i> Login
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('main.register') }}">
+            <i class="icon-base ti tabler-user-plus me-2"></i> Register
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>

@@ -1,0 +1,946 @@
+{% extends 'base.html' %}
+
+{% block title %}PDF Özetleme - Yapay Zeka Destekli{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+<style>
+  :root {
+    /* Purple Theme based on upload_audio.html structure */
+    --primary-color: #8A2BE2;   /* BlueViolet - Main Purple */
+    --primary-dark: #7A1FB2;    /* Darker BlueViolet */
+    --secondary-color: #6c757d; /* Standard Gray */
+    --accent-color: #9370DB;    /* MediumPurple - Accent Purple */
+    --accent-light: #BA55D3;   /* MediumOrchid - Lighter Accent Purple */
+    
+    --primary-rgb: 138, 43, 226; /* RGB for BlueViolet */
+    --accent-rgb: 147, 112, 219; /* RGB for MediumPurple */
+
+    --dark-color: #212529; 
+    --light-color: #f8f9fa; 
+    --border-color: #dee2e6; 
+    --success-color: #198754; 
+    --danger-color: #dc3545; 
+    --warning-color: #ffc107; 
+    --info-color: #0dcaf0; /* Kept for other potential uses, but theme is purple */
+  }
+
+  [data-bs-theme="dark"] {
+    /* Purple Theme for Dark Mode */
+    --primary-color: #9370DB;   /* MediumPurple - Main Purple Dark Mode */
+    --primary-dark: #8258C9;    /* Darker MediumPurple */
+    --secondary-color: #9ca3af; /* Standard Gray Dark Mode */
+    --accent-color: #BA55D3;    /* MediumOrchid - Accent Purple Dark Mode */
+    --accent-light: #DDA0DD;   /* Plum - Lighter Accent Purple Dark Mode */
+
+    --primary-rgb: 147, 112, 219; /* RGB for MediumPurple */
+    --accent-rgb: 186, 85, 211;   /* RGB for MediumOrchid */
+    
+    --dark-color: #f8f9fa; 
+    --light-color: #111827; 
+    --border-color: #374151; 
+    --success-color: #10b981; 
+    --danger-color: #f43f5e;  
+    --warning-color: #f59e0b; 
+    --info-color: #38bdf8; /* Kept for other potential uses */
+  }
+
+  #vanta-bg-container {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; 
+  }
+
+  .summarization-section {
+    display: flex; align-items: center; padding: 0.5rem 0; /* Dikey padding daha da azaltıldı */
+    background-color: transparent; min-height: calc(100vh - 80px); /* Min yükseklik ayarlandı */
+    position: relative; z-index: 1;
+  }
+
+  .form-control, .form-select {
+    background-color: rgba(var(--bs-body-bg-rgb), 0.7) !important;
+    border: 1px solid var(--border-color);
+    color: var(--bs-body-color);
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    /* font-size: 0.9rem; Removed as it's not in audio.html's equivalent style */
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.25); /* Use themed primary-rgb */
+    background-color: rgba(var(--bs-body-bg-rgb), 0.9) !important;
+  }
+  [data-bs-theme="dark"] .form-control, [data-bs-theme="dark"] .form-select {
+    background-color: rgba(var(--bs-dark-rgb), 0.5) !important;
+    border: 1px solid rgba(var(--bs-light-rgb), 0.2);
+    color: var(--bs-light-color); /* Added from audio.html for completeness */
+  }
+  [data-bs-theme="dark"] .form-control:focus, [data-bs-theme="dark"] .form-select:focus {
+    border-color: var(--accent-light);
+    box-shadow: 0 0 0 0.25rem rgba(var(--accent-rgb), 0.25); /* Use themed accent-rgb for dark */
+    background-color: rgba(var(--bs-dark-rgb), 0.7) !important;
+  }
+
+  /* Enhanced Button Styling - Styled like upload_audio.html btn-primary */
+  .btn-primary { 
+    padding: 0.75rem 1.5rem; 
+    font-weight: 500;
+    background-image: linear-gradient(to right, var(--primary-color) 0%, var(--accent-color) 50%, var(--primary-color) 100%); 
+    background-size: 200% auto;
+    color: white !important;
+    border: none;
+    border-radius: 0.5rem; 
+    box-shadow: 0 4px 15px 0 rgba(var(--primary-rgb), 0.35); 
+    transition: all 0.3s ease;
+    /* text-transform: none; Removed for closer match to audio.html button */
+    /* letter-spacing: normal; Removed for closer match */
+    position: relative; /* Keep for potential pseudo-elements if any, though audio.html doesn't explicitly use them for its button */
+    /* overflow: hidden; Removed for closer match */
+  }
+  /* .btn-primary .btn-text-content and .btn-icon specific styles removed for closer match to audio.html button */
+
+  .btn-primary:hover {
+    background-position: right center;
+    box-shadow: 0 6px 20px 0 rgba(var(--primary-rgb), 0.45); 
+    transform: translateY(-3px);
+  }
+  /* .btn-primary:hover .btn-icon removed */
+
+  /* .btn-primary:active removed as it's not in audio.html button style */
+
+  [data-bs-theme="dark"] .btn-primary {
+    box-shadow: 0 4px 15px 0 rgba(var(--primary-rgb), 0.25); 
+  }
+  [data-bs-theme="dark"] .btn-primary:hover {
+    box-shadow: 0 6px 20px 0 rgba(var(--primary-rgb), 0.35); 
+  }
+
+  /* Drop zone styling - Inspired by upload_audio.html */
+  .file-upload-wrapper {
+    position: relative; 
+    margin-bottom: 0.75rem; /* Matched to audio.html */
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.5); /* Matched to audio.html (using tertiary) */
+    border: 2px dashed var(--accent-color); 
+    border-radius: 0.5rem;
+    padding: 2rem; /* audio.html has 1.5rem, then 2rem. Keeping 2rem for now */
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  .file-upload-wrapper h6 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--bs-body-emphasis-color);
+    margin-bottom: 0.75rem;
+  }
+  .file-upload-wrapper p {
+    font-size: 0.875rem;
+    color: var(--bs-secondary);
+  }
+  [data-bs-theme="dark"] .file-upload-wrapper {
+    border-color: var(--accent-light); 
+    background-color: rgba(var(--bs-dark-rgb), 0.3); /* Matched to audio.html */
+  }
+  [data-bs-theme="dark"] .file-upload-wrapper h6 { color: var(--bs-light); }
+  .file-upload-wrapper:hover {
+    border-color: var(--primary-dark); 
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.7); /* Matched to audio.html */
+    transform: scale(1.02);
+    box-shadow: none; /* audio.html does not add shadow on hover for this */
+  }
+  [data-bs-theme="dark"] .file-upload-wrapper:hover {
+    border-color: var(--accent-color); 
+    background-color: rgba(var(--bs-dark-rgb), 0.4); /* Matched to audio.html */
+    box-shadow: none;
+  }
+  .file-upload-wrapper.hovering { 
+    border-style: solid; /* Keep if this class is actively used and desired */
+    border-color: var(--primary-color); 
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.8);
+    box-shadow: 0 0 10px rgba(var(--primary-rgb), 0.2); /* Use themed primary-rgb */
+    transform: scale(1.03);
+  }
+  [data-bs-theme="dark"] .file-upload-wrapper.hovering {
+    border-color: var(--accent-light); 
+    background-color: rgba(var(--bs-dark-rgb), 0.5);
+    box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.2); /* Use themed accent-rgb for dark */
+    transform: scale(1.03);
+  }
+  .upload-icon svg { width: 36px; height: 36px; color: var(--secondary-color); margin-bottom: 1rem;} 
+  [data-bs-theme="dark"] .upload-icon svg { color: var(--secondary-color); } 
+
+  .file-name { margin-top: 0.5rem; font-weight: 500; display: none; color: var(--bs-body-color); font-size: 0.9rem;} 
+  .progress { height: 0.375rem; margin-top: 0.5rem; display: none; border-radius: 0.3rem; } /* Matched to audio.html */
+  .progress-bar { background-color: var(--primary-color); } /* Will be purple */
+
+  .main-container { margin: 0 auto; width: 100%; }
+
+  /* Image and Animation Styling (Right Column) */
+  .right-content-wrapper {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-start; 
+    padding-top: 0; 
+    min-height: 500px; /* Adjusted min-height */
+  }
+  .img-slideshow-wrapper {
+    margin-bottom: 1rem; 
+    max-width: 650px; /* Adjusted max-width */
+    min-height: 430px; /* Increased min-height */
+    width: 100%; display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  #slideshowImage {
+    max-width: 100%; height: auto; max-height: 410px; /* Increased max-height */
+    opacity: 0; transition: opacity 0.8s ease-in-out; position: absolute;
+  }
+  #slideshowImage.visible { opacity: 1; }
+
+  #slideshowImage.slideshow-image-pdfson22-small { /* This class might be unused if pdfson22.svg is fully replaced */
+    max-height: 320px; 
+  }
+  
+  #pdfAnimationContainer1 { /* For pdfani1.json */
+    width: 100%;
+    max-width: 420px; /* Increased max-width */
+    margin-top: 0.5rem; /* Adjusted margin-top */
+  }
+  
+  /* Page header styling - Enhanced */
+  .page-header {
+    font-size: 2.4rem; /* Boyut küçültüldü */
+    margin-bottom: 1rem; 
+    font-weight: 800; 
+    line-height: 1.2;
+    text-shadow: 1px 1px 3px rgba(var(--bs-dark-rgb), 0.1);
+  }
+  [data-bs-theme="dark"] .page-header {
+    text-shadow: 1px 1px 3px rgba(var(--bs-light-rgb), 0.1);
+  }
+  .page-subheader {
+    font-size: 1.1rem; /* Boyut küçültüldü */
+    margin-bottom: 2.5rem; 
+    min-height: 60px; line-height: 1.7; /* Satır yüksekliği ayarlandı */
+    background-image: linear-gradient(to right, var(--secondary-color), var(--bs-body-emphasis-color));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 500; /* Biraz daha belirgin */
+  }
+  [data-bs-theme="dark"] .page-subheader { 
+    background-image: linear-gradient(to right, var(--bs-gray-400), var(--bs-gray-200));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Form Section as a Card - Styled like .form-section from upload_audio.html */
+  .form-card {
+    background-color: rgba(var(--bs-body-bg-rgb), 0.85);
+    border-radius: 1rem;
+    padding: 2.5rem;
+    box-shadow: 0 8px 25px rgba(var(--bs-emphasis-color-rgb), 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(var(--bs-emphasis-color-rgb), 0.1);
+    transition: all 0.3s ease-in-out;
+  }
+  .form-card:hover {
+    box-shadow: 0 12px 35px rgba(var(--bs-emphasis-color-rgb), 0.15);
+    transform: translateY(-2px);
+  }
+  [data-bs-theme="dark"] .form-card {
+    background-color: rgba(var(--bs-dark-rgb), 0.7);
+    border: 1px solid rgba(var(--bs-light-rgb), 0.15);
+    box-shadow: 0 8px 25px rgba(0,0,0, 0.3);
+  }
+  [data-bs-theme="dark"] .form-card:hover {
+     box-shadow: 0 12px 35px rgba(0,0,0, 0.4);
+  }
+
+  /* In-Form Loading Animation Container (pdfani2.json) */
+  .form-processing-indicator { /* Renamed for clarity */
+    display: none; /* Hidden by default */
+    position: absolute; /* Position over the form content */
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(var(--bs-body-bg-rgb), 0.7); /* Semi-transparent overlay for the form card */
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border-radius: 1.25rem; /* Match form-card */
+    align-items: center;
+    justify-content: center;
+    z-index: 10; /* Above form fields but below modals */
+    flex-direction: column;
+  }
+  #pdfProcessingAnimation { /* Renamed for clarity */
+    width: 100%; 
+    max-width: 150px; /* Smaller, aesthetic size for in-form */
+    height: auto;
+  }
+  .form-processing-text { /* Renamed for clarity */
+    margin-top: 1rem; 
+    font-size: 0.95rem; /* Boyut küçültüldü */
+    font-weight: 500;
+    color: var(--bs-body-emphasis-color);
+  }
+
+  .animated-gradient-text {
+    background: linear-gradient(90deg, var(--primary-color), #4169E1, var(--primary-color)); /* Purple-Blue gradient */
+    background-size: 250% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent; 
+    animation: shimmer-text-dynamic 4s linear infinite; 
+    display: inline-block;
+  }
+  [data-bs-theme="dark"] .animated-gradient-text {
+    background: linear-gradient(90deg, var(--primary-color), #5F87E8, var(--primary-color)); /* Purple-LighterBlue gradient for dark */
+    background-size: 250% auto;
+  }
+
+  #promptPageHeader { /* Specific styling for the card header */
+    font-size: 1.65rem; /* Font size remains as per last adjustment */
+    /* text-center class handles centering, we'll shift it with position relative */
+    position: relative;
+    left: 6.7rem; /* Shifted further to the right */
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; /* Modern font stack */
+    font-weight: 500; /* Thinner font weight, similar to default h3 */
+    letter-spacing: 0.8px; /* More refined letter spacing */
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.05); /* Subtle shadow for depth */
+  }
+
+  @keyframes shimmer-text-dynamic {
+    0% { background-position: 0% center; }
+    100% { background-position: -250% center; } /* background-size ile eşleşmeli */
+  }
+  @keyframes fadeInElement { /* ... existing keyframes ... */ }
+  .fade-in-element { /* ... existing styles ... */ }
+  .alert { /* ... existing styles ... */ }
+  .text-muted-small { /* ... existing styles ... */ }
+  .invalid-feedback { /* ... existing styles ... */ }
+
+  /* Feature styling - Copied from upload_audio.html */
+  .feature-container {
+    background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.08), rgba(var(--bs-body-bg-rgb), 0.05)); /* Use themed primary-rgb */
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--primary-color); 
+    transition: all 0.3s ease;
+  }
+
+  [data-bs-theme="dark"] .feature-container {
+    background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.08), rgba(var(--bs-dark-rgb), 0.3)); /* Use themed primary-rgb for dark */
+    border-left: 3px solid var(--accent-color); 
+  }
+
+  .feature-container:hover {
+    transform: translateX(3px);
+    box-shadow: 0 0.375rem 0.75rem rgba(0, 0, 0, 0.08);
+  }
+
+  .feature-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-icon {
+    background-color: rgba(var(--primary-rgb), 0.1); /* Use themed primary-rgb */
+    border-radius: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+  }
+  [data-bs-theme="dark"] .feature-icon {
+    background-color: rgba(var(--accent-rgb), 0.15); /* Use themed accent-rgb for dark */
+  }
+
+  .feature-icon svg {
+    color: var(--accent-color); 
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  [data-bs-theme="dark"] .feature-icon svg {
+    color: var(--accent-color); 
+  }
+
+  .feature-title {
+    font-weight: 600;
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--bs-body-emphasis-color);
+  }
+
+  .feature-description {
+    color: var(--bs-secondary-color); /* Ensure this var exists or use var(--secondary-color) */
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+  [data-bs-theme="dark"] .feature-description {
+    color: var(--bs-gray-400); /* Adjusted for dark theme */
+  }
+  /* End of Feature styling */
+
+  @media (max-width: 991.98px) {
+    .summarization-section { padding: 2rem 1rem; }
+    .page-header { font-size: 2.2rem; } /* Küçültüldü */
+    .page-subheader { font-size: 1.0rem; } /* Küçültüldü */
+    .right-content-wrapper { min-height: auto; padding-top: 1rem; } /* Adjusted padding-top */
+    #slideshowImage { max-height: 380px; } /* Increased for this breakpoint */
+    /* slideshow-image-pdfson22-small rule might be unused */
+    #pdfAnimationContainer1 { max-width: 270px; } /* Increased for this breakpoint */
+    #pdfProcessingAnimation { max-width: 130px; }
+  }
+  @media (max-width: 767px) {
+    .form-card { padding: 2rem 1.5rem; }
+    .file-upload-wrapper { padding: 2rem; }
+    .page-header { font-size: 2.0rem; } /* Küçültüldü */
+    .page-subheader { font-size: 0.95rem; } /* Küçültüldü */
+    .btn-primary { font-size: 0.9rem; padding: 0.8rem 1.5rem; } /* Changed .btn-magic to .btn-primary */
+    #slideshowImage { max-height: 330px; } /* Increased for this breakpoint */
+     /* slideshow-image-pdfson22-small rule might be unused */
+    #pdfAnimationContainer1 { max-width: 230px; } /* Increased for this breakpoint */
+    #pdfProcessingAnimation { max-width: 120px; }
+    .form-processing-text { font-size: 0.9rem; } /* .form-loading-text yerine bu düzeltildi ve küçültüldü */
+  }
+
+  /* General Loader Container CSS */
+  .loader-container {
+    display: none; /* Hidden by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7); /* Darker overlay for PDF loader */
+    z-index: 9999; /* Ensure it's on top */
+    justify-content: center;
+    align-items: center;
+    flex-direction: column; 
+  }
+
+  /* Typewriter Loader CSS */
+  .typewriter {
+    --blue: #5C86FF;
+    --blue-dark: #275EFE;
+    --key: #fff;
+    --paper: #EEF0FD;
+    --text: #D3D4EC;
+    --tool: #FBC56C;
+    --duration: 3s;
+    position: relative;
+    -webkit-animation: bounce05 var(--duration) linear infinite;
+    animation: bounce05 var(--duration) linear infinite;
+  }
+
+  .typewriter .slide {
+    width: 92px;
+    height: 20px;
+    border-radius: 3px;
+    margin-left: 14px;
+    transform: translateX(14px);
+    background: linear-gradient(var(--blue), var(--blue-dark));
+    -webkit-animation: slide05 var(--duration) ease infinite;
+    animation: slide05 var(--duration) ease infinite;
+  }
+
+  .typewriter .slide:before, .typewriter .slide:after,
+  .typewriter .slide i:before {
+    content: "";
+    position: absolute;
+    background: var(--tool);
+  }
+
+  .typewriter .slide:before {
+    width: 2px;
+    height: 8px;
+    top: 6px;
+    left: 100%;
+  }
+
+  .typewriter .slide:after {
+    left: 94px;
+    top: 3px;
+    height: 14px;
+    width: 6px;
+    border-radius: 3px;
+  }
+
+  .typewriter .slide i {
+    display: block;
+    position: absolute;
+    right: 100%;
+    width: 6px;
+    height: 4px;
+    top: 4px;
+    background: var(--tool);
+  }
+
+  .typewriter .slide i:before {
+    right: 100%;
+    top: -2px;
+    width: 4px;
+    border-radius: 2px;
+    height: 14px;
+  }
+
+  .typewriter .paper {
+    position: absolute;
+    left: 24px;
+    top: -26px;
+    width: 40px;
+    height: 46px;
+    border-radius: 5px;
+    background: var(--paper);
+    transform: translateY(46px);
+    -webkit-animation: paper05 var(--duration) linear infinite;
+    animation: paper05 var(--duration) linear infinite;
+  }
+
+  .typewriter .paper:before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 7px;
+    border-radius: 2px;
+    height: 4px;
+    transform: scaleY(0.8);
+    background: var(--text);
+    box-shadow: 0 12px 0 var(--text), 0 24px 0 var(--text), 0 36px 0 var(--text);
+  }
+
+  .typewriter .keyboard {
+    width: 120px;
+    height: 56px;
+    margin-top: -10px;
+    z-index: 1;
+    position: relative;
+  }
+
+  .typewriter .keyboard:before, .typewriter .keyboard:after {
+    content: "";
+    position: absolute;
+  }
+
+  .typewriter .keyboard:before {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 7px;
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+    transform: perspective(10px) rotateX(2deg);
+    transform-origin: 50% 100%;
+  }
+
+  .typewriter .keyboard:after {
+    left: 2px;
+    top: 25px;
+    width: 11px;
+    height: 4px;
+    border-radius: 2px;
+    box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    -webkit-animation: keyboard05 var(--duration) linear infinite;
+    animation: keyboard05 var(--duration) linear infinite;
+  }
+
+  @keyframes bounce05 {
+    85%, 92%, 100% {
+      transform: translateY(0);
+    }
+
+    89% {
+      transform: translateY(-4px);
+    }
+
+    95% {
+      transform: translateY(2px);
+    }
+  }
+
+  @keyframes slide05 {
+    5% {
+      transform: translateX(14px);
+    }
+
+    15%, 30% {
+      transform: translateX(6px);
+    }
+
+    40%, 55% {
+      transform: translateX(0);
+    }
+
+    65%, 70% {
+      transform: translateX(-4px);
+    }
+
+    80%, 89% {
+      transform: translateX(-12px);
+    }
+
+    100% {
+      transform: translateX(14px);
+    }
+  }
+
+  @keyframes paper05 {
+    5% {
+      transform: translateY(46px);
+    }
+
+    20%, 30% {
+      transform: translateY(34px);
+    }
+
+    40%, 55% {
+      transform: translateY(22px);
+    }
+
+    65%, 70% {
+      transform: translateY(10px);
+    }
+
+    80%, 85% {
+      transform: translateY(0);
+    }
+
+    92%, 100% {
+      transform: translateY(46px);
+    }
+  }
+
+  @keyframes keyboard05 {
+    5%, 12%, 21%, 30%, 39%, 48%, 57%, 66%, 75%, 84% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    9% {
+      box-shadow: 15px 2px 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    18% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 2px 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    27% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 12px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    36% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 12px 0 var(--key), 60px 12px 0 var(--key), 68px 12px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    45% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 2px 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    54% {
+      box-shadow: 15px 0 0 var(--key), 30px 2px 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    63% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 12px 0 var(--key);
+    }
+
+    72% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 2px 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 10px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+
+    81% {
+      box-shadow: 15px 0 0 var(--key), 30px 0 0 var(--key), 45px 0 0 var(--key), 60px 0 0 var(--key), 75px 0 0 var(--key), 90px 0 0 var(--key), 22px 10px 0 var(--key), 37px 12px 0 var(--key), 52px 10px 0 var(--key), 60px 10px 0 var(--key), 68px 10px 0 var(--key), 83px 10px 0 var(--key);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="vanta-bg-container"></div>
+
+<section class="summarization-section">
+  <div class="container main-container">
+    <div class="row g-lg-5 g-4 align-items-start"> 
+      <div class="col-lg-6 left-content order-1">
+        <div class="form-card"> {# Form now wrapped in a card #}
+          <h3 class="text-center animated-gradient-text mb-4" id="promptPageHeader">PDF Dosyanızı Yükleyin</h3>
+          {# Removed page-subheader from inside the form card to match upload_audio.html form structure #}
+          
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show py-2 mb-3" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+          
+          <form method="post" enctype="multipart/form-data" id="uploadForm" novalidate style="position: relative;"> {# Added position relative for loading indicator #}
+            {{ form.hidden_tag() }}
+            
+            <div id="formFieldsAndButtonContainer"> {# Wrapper for form fields and button #}
+              <div class="file-upload-wrapper mb-4" id="dropzone">
+                <div class="upload-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-cloud-arrow-up-fill" viewBox="0 0 16 16">
+                    <path d="M8 2a5.53 5.53 0 0 0-3.594 1.342c-.766.66-1.321 1.52-1.464 2.383C1.266 6.095 0 7.555 0 9.318 0 11.366 1.708 13 3.781 13h8.906C14.502 13 16 11.57 16 9.773c0-1.636-1.242-2.969-2.834-3.194C12.923 3.999 10.69 2 8 2m2.354 5.146a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708l2-2a.5.5 0 0 1 .708 0z"/>
+                  </svg>
+                </div>
+                <h6 class="mb-2">PDF Dosyanızı Buraya Sürükleyin</h6> {# fw-semibold removed #}
+                <p class="text-muted small">veya tıklayarak seçin</p> {# class changed to text-muted small #}
+                {{ form.pdf(class="d-none", id="pdfInput", accept=".pdf") }}
+                {% if form.pdf.errors %}
+                  <div class="invalid-feedback d-block">
+                    {% for error in form.pdf.errors %}
+                      <span>{{ error }}</span><br>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                <div class="file-name" id="fileName"></div>
+              </div>
+              
+              <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn"> {# Added btn-lg for consistency #}
+                  {# Removed inner span, icon and text directly in button #}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-arrow-up-fill me-2" viewBox="0 0 16 16"> {# Removed btn-icon class as it's not used in audio.html button's direct SVG styling #}
+                    <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M6.354 9.854a.5.5 0 0 1-.708-.708l2-2a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 8.707V12.5a.5.5 0 0 1-1 0V8.707z"/>
+                  </svg>
+                  Özeti Başlat
+                </button>
+              </div>
+              <div class="text-center mt-3">
+                <small class="text-muted-small">Desteklenen format: PDF (maks 50MB)</small>
+              </div>
+            </div> {# End of formFieldsAndButtonContainer #}
+
+            {# In-form loading indicator - Positioned absolutely within the form #}
+            <div class="form-processing-indicator" id="formProcessingIndicator">
+              <div id="pdfProcessingAnimation"></div>
+              <p class="form-processing-text">Özetiniz hazırlanıyor...</p>
+            </div>
+            
+          </form>
+
+          <br> {# Consistent spacing with upload_audio.html #}
+          <div class="feature-container">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-lightning-charge" viewBox="0 0 16 16">
+                  <path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z"/>
+                </svg>
+              </div>
+              <h5 class="feature-title">Yıldırım Hızında Özetleme</h5>
+            </div>
+            <p class="feature-description">Saatlerce sürecek PDF'leri dakikalar içinde yüksek hızlı yapay zeka motorumuzla işleyin.</p>
+          </div>
+          
+          <div class="feature-container">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-list-stars" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd" d="M5 11.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5"/>
+                  <path d="M2.242 2.194a.27.27 0 0 1 .516 0l.162.53c.035.115.14.194.258.194l.557.005a.27.27 0 0 1 .215.445l-.422.434c-.093.096-.135.23-.106.354l.162.53a.27.27 0 0 1-.445.215l-.422-.434a.272.272 0 0 0-.306 0l-.422.434a.27.27 0 0 1-.445-.215l.162-.53c.029-.124-.013-.258-.106-.354l-.422-.434a.27.27 0 0 1 .215-.445l.557-.005a.27.27 0 0 0 .258-.194zM1.374 7.194a.27.27 0 0 1 .516 0l.162.53c.035.115.14.194.258.194l.557.005a.27.27 0 0 1 .215.445l-.422.434c-.093.096-.135.23-.106.354l.162.53a.27.27 0 0 1-.445.215l-.422-.434a.272.272 0 0 0-.306 0l-.422.434a.27.27 0 0 1-.445-.215l.162-.53c.029-.124-.013-.258-.106-.354l-.422-.434a.27.27 0 0 1 .215-.445l.557-.005a.27.27 0 0 0 .258-.194zm0 5a.27.27 0 0 1 .516 0l.162.53c.035.115.14.194.258.194l.557.005a.27.27 0 0 1 .215.445l-.422.434c-.093.096-.135.23-.106.354l.162.53a.27.27 0 0 1-.445.215l-.422-.434a.272.272 0 0 0-.306 0l-.422.434a.27.27 0 0 1-.445-.215l.162-.53c.029-.124-.013-.258-.106-.354l-.422-.434a.27.27 0 0 1 .215-.445l.557-.005a.27.27 0 0 0 .258-.194z"/>
+                </svg>
+              </div>
+              <h5 class="feature-title">Anahtar Nokta Çıkarımı</h5>
+            </div>
+            <p class="feature-description">PDF'lerinizden en önemli bilgileri ve kilit noktaları otomatik olarak belirleyin.</p>
+          </div>
+          
+          <div class="feature-container">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-search-heart" viewBox="0 0 16 16">
+                  <path d="M6.5 4.482c1.664-1.673 5.825 1.254 0 5.018-5.825-3.764-1.664-6.69 0-5.018"/>
+                  <path d="M13 6.5a6.47 6.47 0 0 1-1.258 3.889c.045.07.09.145.146.223A.75.75 0 0 1 12.196 11c-.358 0-.694-.122-.97-.343A6.5 6.5 0 1 1 13 6.5M12 12.5a.5.5 0 0 1 .5.5v1.076l.296-.295a.5.5 0 0 1 .707.707l-1.5 1.5a.5.5 0 0 1-.707 0l-1.5-1.5a.5.5 0 1 1 .707-.707l.296.295V13a.5.5 0 0 1 .5-.5"/>
+                </svg>
+              </div>
+              <h5 class="feature-title">Akıllı İçerik Analizi</h5>
+            </div>
+            <p class="feature-description">Belgelerinizin derinlemesine analizi ile gizli kalmış içgörüleri keşfedin.</p>
+          </div>
+
+        </div>
+      </div>
+      
+      <div class="col-lg-6 right-content-wrapper order-2">
+        <div class="img-slideshow-wrapper">
+          <img src="{{ url_for('static', filename='img/pdfson1.svg') }}" id="slideshowImage" alt="PDF Illustration" class="img-fluid">
+        </div>
+        <div id="pdfAnimationContainer1"></div> {# For pdfani1.json #}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PDF Loader HTML -->
+<div class="loader-container" id="pdfLoaderContainer">
+  <div class="typewriter">
+    <div class="slide"><i></i></div>
+    <div class="paper"></div>
+    <div class="keyboard"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const vantaContainer = document.getElementById('vanta-bg-container');
+    let vantaEffect = null;
+
+    function initVanta() {
+        if (vantaEffect) { vantaEffect.destroy(); }
+        if (!vantaContainer || typeof VANTA === 'undefined' || typeof VANTA.FOG === 'undefined') {
+            if(vantaContainer) vantaContainer.style.backgroundColor = 'var(--bs-body-bg)';
+            return;
+        }
+        const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        vantaEffect = VANTA.FOG({
+            el: "#vanta-bg-container", mouseControls: true, touchControls: true, gyroControls: false,
+            minHeight: 200.00, minWidth: 200.00,
+            highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, 
+            midtoneColor:   isDarkMode ? 0x4338ca : 0xc7d2fe, 
+            lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, 
+            baseColor:      isDarkMode ? 0x1e1b4b : 0xf0f5ff,
+            blurFactor: 0.45, speed: 2.2, zoom: 0.90       
+        });
+    }
+    initVanta(); 
+    const themeObserver = new MutationObserver(mutations => {
+        mutations.forEach(mutation => {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') initVanta();
+        });
+    });
+    if (vantaContainer) themeObserver.observe(document.documentElement, { attributes: true });
+
+    const pdfInput = document.getElementById('pdfInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileNameDisplay = document.getElementById('fileName');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const pdfLoaderContainer = document.getElementById('pdfLoaderContainer'); // Get new loader
+    
+    const formFieldsContainer = document.getElementById('formFieldsAndButtonContainer');
+    // const formProcessingIndicator = document.getElementById('formProcessingIndicator'); // Old Lottie loader
+    // const pdfProcessingAnimationContainer = document.getElementById('pdfProcessingAnimation'); // Old Lottie loader
+    // let pdfProcessingAnimation; // Old Lottie loader
+
+    // if (pdfProcessingAnimationContainer) { // Old Lottie loader
+    //     pdfProcessingAnimation = lottie.loadAnimation({
+    //         container: pdfProcessingAnimationContainer,
+    //         renderer: 'svg',
+    //         loop: true,
+    //         autoplay: false, 
+    //         path: "{{ url_for('static', filename='img/pdfani2.json') }}"
+    //     });
+    // }
+    
+    const header = document.getElementById('promptPageHeader');
+    const subheader = document.getElementById('promptPageSubheader');
+    
+    setTimeout(() => { if(header) header.classList.add('fade-in-element'); }, 300);
+    setTimeout(() => { if(subheader) subheader.classList.add('visible', 'fade-in-element'); }, 500);
+
+    const slideshowImage = document.getElementById('slideshowImage');
+    const images = [
+        "{{ url_for('static', filename='img/pdfson1.svg') }}",
+        "{{ url_for('static', filename='img/pdf6.svg') }}",
+        "{{ url_for('static', filename='img/pdf5.svg') }}"
+    ];
+    let currentImageIndex = 0;
+
+    function changeImage() {
+        if (!slideshowImage) return;
+        slideshowImage.classList.remove('visible');
+        // No longer need to specifically manage slideshow-image-pdfson22-small for pdfson2.svg
+        // If pdfson2.svg needs specific sizing, a new class or direct style adjustment would be needed.
+        // For now, it will use the default #slideshowImage styles.
+
+        setTimeout(() => {
+            currentImageIndex = (currentImageIndex + 1) % images.length;
+            slideshowImage.src = images[currentImageIndex];
+            slideshowImage.classList.add('visible');
+        }, 800); 
+    }
+    if (slideshowImage) {
+      slideshowImage.classList.add('visible'); 
+      setInterval(changeImage, 3000 + 800); 
+    }
+
+    // Lottie Animation 1 (pdfani1.json) - Placed under slideshow
+    const animationContainer1 = document.getElementById('pdfAnimationContainer1');
+    if (animationContainer1) {
+        lottie.loadAnimation({
+            container: animationContainer1,
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: "{{ url_for('static', filename='img/pdfani1.json') }}"
+        });
+    }
+
+
+    if (dropzone && pdfInput && fileNameDisplay) {
+        dropzone.addEventListener('click', () => pdfInput.click());
+        dropzone.addEventListener('dragover', (e) => { 
+            e.preventDefault();
+            dropzone.classList.add('hovering'); 
+        });
+        dropzone.addEventListener('dragleave', (e) => { 
+            e.preventDefault();
+            dropzone.classList.remove('hovering'); 
+        });
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('hovering');
+            if (e.dataTransfer.files.length) {
+                pdfInput.files = e.dataTransfer.files;
+                updateFileName(e.dataTransfer.files[0]);
+            }
+        });
+        pdfInput.addEventListener('change', () => {
+            if (pdfInput.files.length) { updateFileName(pdfInput.files[0]); }
+        });
+    }
+
+    function updateFileName(file) {
+        if (file) {
+            fileNameDisplay.textContent = file.name;
+            fileNameDisplay.style.display = 'block';
+        } else {
+            fileNameDisplay.textContent = '';
+            fileNameDisplay.style.display = 'none';
+        }
+    }
+
+    if (uploadForm && submitBtn) {
+        uploadForm.addEventListener('submit', function (e) {
+            if (!pdfInput.files || pdfInput.files.length === 0) {
+                e.preventDefault();
+                alert('Lütfen bir PDF dosyası seçin.');
+                return;
+            }
+
+            // Show new full-page typewriter loader
+            if (pdfLoaderContainer) {
+                pdfLoaderContainer.style.display = 'flex';
+            }
+            if (formFieldsContainer) { // Optionally hide the form container itself
+                formFieldsContainer.style.display = 'none';
+            }
+            
+            // The old Lottie loader logic is now commented out/removed
+            // if (formFieldsContainer && formProcessingIndicator && pdfProcessingAnimation) {
+            //     formFieldsContainer.style.display = 'none'; 
+            //     formProcessingIndicator.style.display = 'flex'; 
+            //     pdfProcessingAnimation.play();
+            // }
+            // Form will submit after this.
+        });
+    }
+});
+</script>
+{% endblock %}

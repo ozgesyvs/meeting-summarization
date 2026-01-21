@@ -1,0 +1,188 @@
+{# templates/register.html #}
+{% extends 'base_auth.html' %}
+
+{% block extra_head %}
+  <!-- Page-specific CSS (optional) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="authentication-wrapper authentication-basic container-p-y">
+  <div class="authentication-inner py-6">
+    <div class="card">
+      <div class="card-body">
+
+        <!-- Logo -->
+        <div class="app-brand justify-content-center mb-6">
+          <a href="/" class="app-brand-link d-flex align-items-center">
+            <lottie-player
+              src="{{ url_for('static', filename='img/sitelogo.json') }}"
+              background="transparent"
+              speed="1"
+              style="width: 50px; height: 50px;"
+              loop
+              autoplay></lottie-player>
+            <span class="app-brand-text demo text-heading smartnotai-animated ms-2">SmartNotAI</span>
+          </a>
+        </div>
+        <!-- /Logo -->
+
+        {# Flash messages #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <h4 class="mb-1">Macera burada başlıyor 🚀</h4>
+        <p class="mb-6">Kayıt olmak için lütfen formu doldurun</p>
+
+        <form id="formAuthentication" method="POST" class="mb-6" enctype="multipart/form-data">
+          {{ form.hidden_tag() }}
+
+          {# 1) Username Field #}
+          <div class="mb-6 form-control-validation">
+            <label for="{{ form.username.id }}" class="form-label">Kullanıcı Adı</label>
+            <input
+              type="text"
+              class="form-control"
+              id="{{ form.username.id }}"
+              name="{{ form.username.name }}"
+              placeholder="Bir kullanıcı adı seçin"
+            />
+            {% for error in form.username.errors %}
+              <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# 2) Email Field #}
+          <div class="mb-6 form-control-validation">
+            <label for="{{ form.email.id }}" class="form-label">E-posta</label>
+            <input
+              type="email"
+              class="form-control"
+              id="{{ form.email.id }}"
+              name="{{ form.email.name }}"
+              placeholder="adiniz@ornek.com"
+            />
+            {% for error in form.email.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# 3) Name Field #}
+          <div class="mb-6 form-control-validation">
+            <label for="{{ form.name.id }}" class="form-label">Ad</label>
+            <input
+              type="text"
+              class="form-control"
+              id="{{ form.name.id }}"
+              name="{{ form.name.name }}"
+              placeholder="Adınız"
+            />
+            {% for error in form.name.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# 4) Surname Field #}
+          <div class="mb-6 form-control-validation">
+            <label for="{{ form.surname.id }}" class="form-label">Soyad</label>
+            <input
+              type="text"
+              class="form-control"
+              id="{{ form.surname.id }}"
+              name="{{ form.surname.name }}"
+              placeholder="Soyadınız"
+            />
+            {% for error in form.surname.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# 5) Photo Field #}
+          <div class="mb-6 form-control-validation">
+            <label for="{{ form.photo.id }}" class="form-label">Profil Fotoğrafı</label>
+            <input
+              type="file"
+              class="form-control"
+              id="{{ form.photo.id }}"
+              name="{{ form.photo.name }}"
+            />
+            {% for error in form.photo.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# 6) Password Field #}
+          <div class="mb-6 form-password-toggle form-control-validation">
+            <label for="{{ form.password.id }}" class="form-label">Şifre</label>
+            <div class="input-group input-group-merge">
+              <input
+                type="password"
+                class="form-control"
+                id="{{ form.password.id }}"
+                name="{{ form.password.name }}"
+                placeholder="••••••••"
+              />
+              <span class="input-group-text cursor-pointer">
+                <i class="icon-base ti tabler-eye-off"></i>
+              </span>
+            </div>
+            {% for error in form.password.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# 7) Confirm Password Field #}
+          <div class="mb-6 form-password-toggle form-control-validation">
+            <label for="{{ form.confirm_password.id }}" class="form-label">Şifreyi Onayla</label>
+            <div class="input-group input-group-merge">
+              <input
+                type="password"
+                class="form-control"
+                id="{{ form.confirm_password.id }}"
+                name="{{ form.confirm_password.name }}"
+                placeholder="••••••••"
+              />
+              <span class="input-group-text cursor-pointer">
+                <i class="icon-base ti tabler-eye-off"></i>
+              </span>
+            </div>
+            {% for error in form.confirm_password.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# 8) Submit Button #}
+          <div class="mb-4">
+            <button type="submit" class="btn btn-primary d-grid w-100">Kayıt Ol</button>
+          </div>
+
+        </form>
+
+        <p class="text-center">
+          <span>Zaten bir hesabınız var mı?</span>
+          <a href="{{ url_for('main.login') }}">
+            <span>Giriş yapın</span>
+          </a>
+        </p>
+
+
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <!-- Page-specific JS (optional) -->
+  <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+{% endblock %}

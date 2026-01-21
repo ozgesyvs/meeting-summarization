@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+  {# Vanta.js FOG is already in base.html, no need for three.js or vanta.birds.min.js here #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/css/pages/app-chat.css') }}">
+  {# Inline styles for .app-chat and .chat-page-wrapper will be moved to chat.css #}
+{% endblock %}
+{% block content %}
+<div id="vanta-chat-bg-container"></div> {# Vanta background will attach here #}
+
+<div class="chat-page-wrapper container-xxl flex-grow-1 container-p-y">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+  <div class="app-chat card overflow-hidden"> {# Existing chat card structure #}
+    <div class="row g-0">
+      <!-- Chat History -->
+      <div class="col app-chat-history d-block" id="app-chat-history">
+        <div class="chat-history-wrapper">
+          <!-- Chat Header (AI Assistant only) -->
+          <div class="chat-history-header border-bottom">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex overflow-hidden align-items-center">
+                <div class="flex-shrink-0 avatar avatar-online">
+                  <img src="{{ url_for('static', filename='img/ai_avatar.png') }}" alt="AI Avatar" class="rounded-circle">
+                </div>
+                <div class="chat-contact-info flex-grow-1 ms-4">
+                  <h6 class="m-0 fw-normal">AI Assistant</h6>
+                  <small class="user-status text-body">Sanal asistanınız</small><br>
+                  <small class="user-status text-body">{{ (source_file.orjinal_filename if source_type == 'audio' else source_file.filename) | default('ilgili dosya') }} hakkında soru sorun</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat History Body -->
+          <div class="chat-history-body ps ps--active-y">
+            <ul class="list-unstyled chat-history">
+              {% for msg in messages %} {# Changed 'chat_history' to 'messages' to match route context #}
+              <li class="chat-message {% if msg.sender == 'user' %}chat-message-right{% endif %}">
+                <div class="d-flex overflow-hidden">
+                  {% if msg.sender == 'ai' %}
+                    <!-- AI Message (Left aligned) -->
+                    <div class="user-avatar flex-shrink-0 me-4">
+                      <div class="avatar avatar-sm">
+                        <img src="{{ url_for('static', filename='img/ai_avatar.png') }}" alt="AI Avatar" class="rounded-circle">
+                      </div>
+                    </div>
+                    <div class="chat-message-wrapper flex-grow-1">
+                      <div class="chat-message-text">
+                        <p class="mb-0">{{ msg.message | markdown | safe }}</p>
+                      </div>
+                      <div class="text-body-secondary mt-1">
+                        <small>{{ msg.timestamp.strftime('%H:%M %d/%m') }}</small>
+                      </div>
+                    </div>
+                  {% else %}
+                    <!-- User Message (Right aligned) -->
+                    <div class="chat-message-wrapper flex-grow-1">
+                      <div class="chat-message-text">
+                        <p class="mb-0">{{ msg.message }}</p>
+                      </div>
+                      <div class="text-end text-body-secondary mt-1">
+                        <i class="icon-base ti tabler-checks icon-16px text-success me-1"></i>
+                        <small>{{ msg.timestamp.strftime('%H:%M %d/%m') }}</small>
+                      </div>
+                    </div>
+                    <div class="user-avatar flex-shrink-0 ms-4">
+                      <div class="avatar avatar-sm">
+                        <img
+                          src="{{ url_for('static', filename=current_user.photo) }}"
+                          alt="Avatar"
+                          class="rounded-circle"
+                          onerror="this.onerror=null; this.src='{{ url_for('static', filename='img/avatar.png') }}';"/>
+                      </div>
+                    </div>
+                  {% endif %}
+                </div> {# This div (.d-flex.overflow-hidden) closes here, inside the li #}
+              </li>
+              {% endfor %}
+
+              <!-- AI Thinking Indicator (Initially Hidden) -->
+              <li class="chat-message ai-thinking" id="aiThinkingIndicator" style="display: none;">
+                <div class="d-flex overflow-hidden">
+                  <div class="user-avatar flex-shrink-0 me-4">
+                    <div class="avatar avatar-sm">
+                      <img src="{{ url_for('static', filename='img/ai_avatar.png') }}" alt="AI Avatar" class="rounded-circle">
+                    </div>
+                  </div>
+                  <div class="chat-message-wrapper flex-grow-1">
+                    <div class="chat-message-text">
+                      <div class="ai-thinking-content">
+                        {# Replaced spinner with typing dots #}
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Chat Message Form -->
+          <div class="shadow-xs" style="padding-left:10px; padding-right:10px;">
+            <form 
+              id="chatForm" 
+              class="form-send-message d-flex justify-content-between align-items-center"
+              data-chat-id="{{ chat.id | int }}" {# Changed from source_file.id to chat.id #}
+              data-user-avatar-url="{{ url_for('static', filename=current_user.photo if current_user.photo else 'img/avatar.png') }}"
+              data-ai-avatar-url="{{ url_for('static', filename='img/ai_avatar.png') }}"
+              data-csrf-token="{{ csrf_token() if csrf_token else '' }}" {# Add CSRF token if your forms use it #}
+            >
+              <input type="text" name="message" id="messageInput" class="form-control message-input border-0 me-4 shadow-none" placeholder="Mesajınızı buraya yazın..." required>
+              <button type="submit" class="btn btn-primary d-flex send-msg-btn waves-effect waves-light">
+                <span class="align-middle d-md-inline-block d-none">Gönder</span>
+                <i class="icon-base ti tabler-send icon-16px ms-md-2 ms-0"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <!-- /Chat History -->
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+  <script src="{{ url_for('static', filename='assets/js/app-chat.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      let vantaEffect = null;
+      const vantaContainer = document.getElementById('vanta-chat-bg-container');
+
+      function initVanta() {
+        if (vantaEffect) {
+          vantaEffect.destroy();
+        }
+        if (!vantaContainer || typeof VANTA === 'undefined' || typeof VANTA.FOG === 'undefined') {
+          console.warn("Vanta container or VANTA.FOG not found for chat page. Skipping initialization.");
+          if(vantaContainer) vantaContainer.style.backgroundColor = (document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#1e1b4b' : '#f0f5ff'); // Basic fallback
+          return;
+        }
+
+        const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        const vantaOptions = {
+          el: "#vanta-chat-bg-container",
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
+          minHeight: 200.00,
+          minWidth: 200.00,
+          // Updated Vanta colors to align with upload_audio.html and base.html
+          highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, // Dark: Indigo, Light: Soft Indigo
+          midtoneColor:   isDarkMode ? 0x4338ca : 0xc7d2fe, // Dark: Deeper Indigo, Light: Pale Lavender
+          lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, // Dark: Darkest Indigo, Light: Very Pale Blue/Lavender
+          baseColor:      isDarkMode ? 0x1e1b4b : 0xf8f9fe, // Dark: Very Dark Indigo/Blue, Light: Almost White (cool tint)
+          blurFactor: 0.40,
+          speed: 2.2, // Adjusted speed slightly for consistency
+          zoom: 0.90, // Adjusted zoom slightly for consistency
+          backgroundAlpha: 1
+        };
+        try {
+          vantaEffect = VANTA.FOG(vantaOptions);
+          console.log("Vanta FOG Initialized for chat page with theme:", isDarkMode ? 'dark' : 'light');
+        } catch (e) {
+          console.error("Vanta FOG initialization failed for chat page:", e);
+          if (vantaContainer) vantaContainer.style.backgroundColor = vantaOptions.baseColor; // Fallback
+        }
+      }
+
+      initVanta(); // Initialize on load
+
+      // Re-initialize Vanta on theme change
+      const themeObserver = new MutationObserver(mutations => {
+        mutations.forEach(mutation => {
+          if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') {
+            console.log("Theme changed on chat page, re-initializing Vanta FOG.");
+            initVanta();
+          }
+        });
+      });
+      if (vantaContainer) {
+        themeObserver.observe(document.documentElement, { attributes: true });
+      }
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,959 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/datatables-bs5/datatables.bootstrap5.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.css') }}">
+  <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css"> {# Swiper CSS #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='assets/vendor/css/pages/cards-advance.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  <style>
+    .animated-gradient-bg {
+      background: linear-gradient(45deg, #89f7fe, #66a6ff, #a084e8, #d0a9f5); /* Lighter blue-purple gradient */
+      background-size: 400% 400%;
+      animation: gradientAnimation 10s ease infinite;
+    }
+
+    @keyframes gradientAnimation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .animated-gradient-text {
+      background: linear-gradient(45deg, #d0a9f5, #a084e8, #89f7fe, #66a6ff); /* Lighter purple-blue-cyan gradient */
+      background-size: 400% 400%;
+      -webkit-background-clip: text;
+      -moz-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientAnimation 10s ease infinite; /* Same animation */
+    }
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed #eee;
+    }
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    .stat-item strong {
+        color: #444;
+    }
+    .chart-container {
+        margin-top: 20px;
+        height: 280px; /* Adjust height as needed */
+    }
+    .stats-section .card-body ul {
+        padding-left:30px;
+        margin-bottom: 0;
+    }
+    .stats-section .card-body ul li {
+        padding: 2px 0;
+    }
+    .soft-purple-gradient-card {
+      background: linear-gradient(135deg, rgba(210, 200, 245, 0.45), rgba(225, 215, 245, 0.45)); /* Slightly darker soft lavender gradient */
+    }
+    .custom-purple-gradient-card {
+      background: linear-gradient(45deg, #6a0dad, #c77dff) !important; /* Purple to Lavender gradient */
+    }
+  </style>
+{% endblock %}
+{% block content %}
+              <!-- Top Welcome and Stats Section -->
+              <div class="row my-4 justify-content-center"> {# Added justify-content-center #}
+                <!-- Welcome and Main Stats Column -->
+                <div class="col-12 col-xl-7 mb-4"> {# Adjusted width, removed offset to shift left #}
+                  <div class="card swiper swiper-card-advance-bg custom-purple-gradient-card h-100"> {# Added h-100, removed min-height #}
+                    <div class="card-body pb-2" style="padding-top: 3.5rem !important;"> {# Adjusted padding to shift content down further #}
+                      <div class="row">
+                        <div class="col-12">
+                          <h5 class="mb-2 text-center text-white">Tekrar hoş geldin, <span class="h4 animated-gradient-text">{{ user.name }}</span><span class="h4"> 👋🏻</span></h5>
+                          <div class="col-12 col-lg-9 mx-auto mb-3 text-center"> {# Adjusted width to col-lg-9 and mb-3 #}
+                            <p class="text-white">Bu haftaki üretkenliğin harika. Özetlemeye devam et ve verimliliğini artır!</p>
+                          </div>
+                          <div class="d-flex justify-content-around flex-wrap gap-4"> {# Parent container for stats - Changed to justify-content-around #}
+                            <div class="d-flex align-items-center gap-4"> {# Stat 1 #}
+                              <div class="avatar avatar-lg">
+                                <div class="avatar-initial bg-label-primary rounded">
+                                  <div class="text-primary">
+                                    <i class="icon-base ti tabler-clock icon-lg"></i>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="content-right">
+                                <p class="mb-0 fw-medium text-white">Toplam Ses Kayıt Süresi</p>
+                                <h4 class="text-white mb-0">{{ stats.total_audio_duration if stats else 'N/A' }} s</h4>
+                              </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-4"> {# Stat 2 #}
+                              <div class="avatar avatar-lg">
+                                <div class="avatar-initial bg-label-info rounded">
+                                  <div class="text-info">
+                                    <i class="icon-base ti tabler-volume icon-lg"></i>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="content-right">
+                                <p class="mb-0 fw-medium text-white">Toplam Ses Kaydı Sayısı</p>
+                                <h4 class="text-white mb-0">{{ stats.total_audio_count if stats else 'N/A' }}</h4>
+                              </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-4"> {# Stat 3 #}
+                              <div class="avatar avatar-lg">
+                                <div class="avatar-initial bg-label-warning rounded">
+                                  <div class="text-warning">
+                                    <i class="icon-base ti tabler-pdf icon-lg"></i>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="content-right">
+                                <p class="mb-0 fw-medium text-white">Toplam PDF Sayısı</p>
+                                <h4 class="text-white mb-0">{{ stats.total_pdf_count if stats else 'N/A' }}</h4>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Konusan Kadin Animation Column -->
+                <div class="col-12 col-xl-4 mb-4"> {# Changed from col-xl-3 to col-xl-4 #}
+                  <div class="card h-100 bg-white"> {# Added h-100, Removed gradient background #}
+                    <div class="card-header d-flex justify-content-between align-items-center py-2"> {# Removed inline styles for background and border #}
+                        <h5 class="mb-0 animated-gradient-text">Hoş geldin! Sana bir mesajım var...</h5> {# Removed inline style for text color #}
+                    </div>
+                    <div class="card-body p-0" style="position: relative; height: 270px;"> {# Removed flex, added position: relative and set height #}
+                      <lottie-player id="assistantLottiePlayer" src="{{ url_for('static', filename='img/konusankadin.json') }}" background="transparent" speed="1" style="width:100%; height: 100%; display: block; object-fit: cover;" loop></lottie-player> {# Added ID, removed autoplay, Adjusted style to fill card-body #}
+                      <div class="text-center" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 10;">
+                        <button id="playAssistantSound" class="btn btn-sm rounded-pill px-3" style="background-color: rgba(102, 108, 255, 0.7); border: 1px solid rgba(102, 108, 255, 0.9); color: white;">
+                            <i class="icon-base ti tabler-play me-1"></i>Başlat
+                        </button>
+                      </div>
+                      <audio id="assistantAudio" src="{{ url_for('static', filename='hosgeldin_ses/smartnothosgeldin.mp3') }}" preload="auto"></audio>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- Top Welcome and Stats Section End -->
+
+
+              <!-- User Statistics (Consolidated Swiper) -->
+              {% if stats %}
+              <div class="row mb-4 justify-content-center"> {# Added justify-content-center for alignment #}
+                <div class="col-xl-4 mb-4 d-none d-xl-flex justify-content-center align-items-center"> {# New animation column on the left for XL screens #}
+                    <lottie-player src="{{ url_for('static', filename='img/istatistikanimasyon.json') }}" background="transparent" speed="1" style="width: 100%; max-width: 280px; height: auto;" loop autoplay></lottie-player>
+                </div>
+                <div class="col-12 col-xl-7"> {# Swiper card, expanded to col-xl-7 #}
+                  <div class="swiper-container swiper swiper-card-advance-bg h-100" id="swiper-with-pagination-cards"> {# Added h-100 #}
+                    <div class="swiper-wrapper">
+                      <!-- Slide 1: Detaylı Ses Analizi -->
+                      <div class="swiper-slide">
+                        <div class="row">
+                          <div class="col-12">
+                            <h5 class="text-white mb-0">Detaylı Ses Analizi</h5>
+                            <small class="text-white">Toplam {{ stats.total_audio_count if stats else 'N/A' }} Ses Dosyası</small>
+                          </div>
+                          <div class="row">
+                            <div class="col-lg-7 col-md-7 col-12 order-2 order-md-1 pt-md-5"> {# Adjusted to col-lg-7 col-md-7 #}
+                              <h6 class="text-white mt-2 mt-md-4 mb-4">Ses İstatistikleri</h6>
+                              <div class="row">
+                                <div class="col-6"> <!-- First col-6 for audio stats -->
+                                  <ul class="list-unstyled mb-0">
+                                    <li class="d-flex justify-content-between mb-4 align-items-center">
+                                      <p class="mb-0 fw-medium"><span class="website-analytics-text-bg px-2">{{ stats.total_audio_transcription_word_count if stats else 'N/A' }}</span></p>
+                                      <p class="mb-0 text-white ms-2">Transkript Kelime</p>
+                                    </li>
+                                    <li class="d-flex justify-content-between align-items-center">
+                                      <p class="mb-0 fw-medium"><span class="website-analytics-text-bg px-2">{{ stats.total_audio_summary_word_count if stats else 'N/A' }}</span></p>
+                                      <p class="mb-0 text-white ms-2">Özet Kelime</p>
+                                    </li>
+                                  </ul>
+                                </div>
+                                <div class="col-6 ps-3"> <!-- Second col-6 for audio stats. Reverted ps-4 to ps-3 -->
+                                  <ul class="list-unstyled mb-0">
+                                    <li class="d-flex justify-content-between mb-4 align-items-center"> <!-- Re-applying the working structure for Audio Total Size -->
+                                      <p class="mb-0 fw-medium"><span class="website-analytics-text-bg">{{ stats.total_audio_size if stats else 'N/A' }}</span></p>
+                                      <p class="mb-0 text-white ms-3">Toplam Boyut</p> {# Changed ms-2 to ms-3 #}
+                                    </li>
+                                    <li class="d-flex align-items-center"> <!-- Ensuring the next li item is not affected -->
+                                      <p class="mb-0 fw-medium me-2 website-analytics-text-bg">{{ stats.total_audio_count if stats else 'N/A' }}</p>
+                                      <p class="mb-0 text-white">Ses Dosyası</p>
+                                    </li>
+                                  </ul>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-lg-5 col-md-5 col-12 order-1 order-md-2 my-4 my-md-0 text-center d-flex align-items-center justify-content-center"> {# Adjusted to col-lg-5 col-md-5 #}
+                              <lottie-player src="{{ url_for('static', filename='img/sesanaliz.json') }}" background="transparent" speed="1" style="width: 100%; max-width: 110px; height: auto;" loop autoplay></lottie-player> {# Adjusted style #}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Slide 2: Detaylı PDF Analizi -->
+                      <div class="swiper-slide">
+                        <div class="row">
+                          <div class="col-12">
+                            <h5 class="text-white mb-0">Detaylı PDF Analizi</h5>
+                            <small class="text-white">Toplam {{ stats.total_pdf_count if stats else 'N/A' }} PDF Dosyası</small>
+                          </div>
+                          <div class="row">
+                            <div class="col-lg-7 col-md-7 col-12 order-2 order-md-1 pt-md-5"> {# Adjusted to col-lg-7 col-md-7 #}
+                              <h6 class="text-white mt-2 mt-md-4 mb-4">PDF İstatistikleri</h6>
+                              <div class="row">
+                                <div class="col-6">
+                                  <ul class="list-unstyled mb-0">
+                                    <li class="d-flex mb-4 align-items-center">
+                                      <p class="mb-0 fw-medium me-2 website-analytics-text-bg">{{ stats.total_pdf_page_count if stats else 'N/A' }}</p>
+                                      <p class="mb-0 text-white">Toplam Sayfa</p>
+                                    </li>
+                                    <li class="d-flex align-items-center">
+                                      <p class="mb-0 fw-medium me-2 website-analytics-text-bg px-1">{{ stats.total_pdf_extracted_text_word_count if stats else 'N/A' }}</p>
+                                      <p class="mb-0 text-white">PDF Metin Kelime</p>
+                                    </li>
+                                  </ul>
+                                </div>
+                                <div class="col-6">
+                                  <ul class="list-unstyled mb-0">
+                                    <li class="d-flex justify-content-between mb-4 align-items-center">
+                                      <p class="mb-0 fw-medium"><span class="website-analytics-text-bg">{{ stats.total_pdf_size if stats else 'N/A' }}</span></p>
+                                      <p class="mb-0 text-white ms-3">Toplam Boyut</p> {# Changed ms-2 to ms-3 #}
+                                    </li>
+                                    <li class="d-flex align-items-center">
+                                      <p class="mb-0 fw-medium me-2 website-analytics-text-bg">{{ stats.total_pdf_count if stats else 'N/A' }}</p>
+                                      <p class="mb-0 text-white">PDF Dosyası</p>
+                                    </li>
+                                  </ul>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-lg-5 col-md-5 col-12 order-1 order-md-2 my-4 my-md-0 text-center d-flex align-items-center justify-content-center"> {# Adjusted to col-lg-5 col-md-5 #}
+                              <lottie-player src="{{ url_for('static', filename='img/pdfanaliz.json') }}" background="transparent" speed="1" style="width: 100%; max-width: 170px; height: auto;" loop autoplay></lottie-player> {# Adjusted style #}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Slide 3: Chat Aktivitesi -->
+                      <div class="swiper-slide">
+                        <div class="row">
+                          <div class="col-12">
+                            <h5 class="text-white mb-0">Chat Aktivitesi</h5>
+                            <small class="text-white">Toplam {{ stats.total_user_chats_count if stats else 'N/A' }} Chat</small>
+                          </div>
+                          <div class="row">
+                            <div class="col-lg-7 col-md-7 col-12 order-2 order-md-1 pt-md-5">
+                              <h6 class="text-white mt-2 mt-md-4 mb-4">Chat İstatistikleri</h6>
+                              <div class="row">
+                                <div class="col-6">
+                                  <ul class="list-unstyled mb-0">
+                                    <li class="d-flex mb-4 align-items-center">
+                                      <p class="mb-0 fw-medium me-2 website-analytics-text-bg">{{ stats.total_user_messages_count if stats else 'N/A' }}</p>
+                                      <p class="mb-0 text-white">Kullanıcı Mesajı</p>
+                                    </li>
+                                    <li class="d-flex align-items-center">
+                                      <p class="mb-0 fw-medium me-2 website-analytics-text-bg">{{ stats.total_user_chats_count if stats else 'N/A' }}</p>
+                                      <p class="mb-0 text-white">Oluşturulan Chat</p>
+                                    </li>
+                                  </ul>
+                                </div>
+                                <div class="col-6">
+                                    <ul class="list-unstyled mb-0">
+                                        <!-- This column can be left empty or used for other stats if available -->
+                                    </ul>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="col-lg-5 col-md-5 col-12 order-1 order-md-2 my-4 my-md-0 text-center d-flex align-items-center justify-content-start">
+                              <lottie-player src="{{ url_for('static', filename='img/chatistatistik.json') }}" background="transparent" speed="1" style="width: 100%; max-width: 210px; height: auto;" loop autoplay></lottie-player>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <span class="swiper-notification" aria-live="assertive" aria-atomic="true"></span>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+              <!-- User Statistics End -->
+
+
+              <!-- Topic and Instructors - Modified Layout -->
+              <!-- Row 1: Usage Rates Chart & Animation -->
+              <div class="row mb-6 g-6 justify-content-center"> {# Added justify-content-center #}
+                <!-- Usage Rates Chart -->
+                <div class="col-xl-7 col-lg-7 col-md-6 col-12">
+                  <div class="card h-100 bg-white">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                      <h5 class="card-title m-0 me-2"><i class="fas fa-chart-bar me-2"></i>Özet Türü Kullanım Oranları</h5>
+                      <div class="dropdown">
+                        <button class="btn p-0" type="button" id="summaryUsageChartDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                          <i class="icon-base ti tabler-dots-vertical icon-22px text-body-secondary"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end" aria-labelledby="summaryUsageChartDropdown">
+                          <a class="dropdown-item" href="javascript:void(0);">Yenile</a>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="summaryTypeUsageChart" style="min-height: 300px;"></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Animation -->
+                <div class="col-xl-4 col-lg-4 col-md-5 col-12 d-flex justify-content-center align-items-center">
+                  <lottie-player src="{{ url_for('static', filename='img/ikikisiistatistik.json') }}" background="transparent" speed="1" style="max-width: 400px; width:100%; height: auto;" loop autoplay></lottie-player>
+                </div>
+              </div>
+
+              <!-- Row 2: Duration Distribution & Last 5 Processing Times -->
+              <div class="row mb-6 g-6 justify-content-center"> {# Added justify-content-center #}
+                <!-- Özet Türüne Göre Süre Dağılımı -->
+                <div class="col-12 col-xl-4 mb-4">
+                  <div class="card h-100 bg-white">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                      <h5 class="card-title m-0 me-2"><i class="fas fa-hourglass-half me-2"></i>Özet Türüne Göre Süre Dağılımı</h5>
+                    </div>
+                    <div class="card-body">
+                        {% set type_translations = {
+                            "Extractive": "Çıkarımsal",
+                            "Abstractive": "Özetleyici",
+                            "Keywords": "Anahtar Kelimeler",
+                            "Topics": "Konular",
+                            "Questions": "Sorular",
+                            "Interview Summary": "Röportaj/Mülakat Özeti",
+                            "Meeting Summary": "Toplantı Özeti",
+                            "Comprehensive Analysis": "Kapsamlı Analiz",
+                            "Education Summary": "Eğitim Özeti"
+                        } %}
+                        {% if audio_duration_by_summary_type_processed and audio_duration_by_summary_type_processed|length > 0 %}
+                            <ul class="p-0 m-0">
+                                {% set colors = ['primary', 'success', 'info', 'warning', 'danger', 'secondary'] %}
+                                {% for item in audio_duration_by_summary_type_processed %}
+                                <li class="d-flex mb-4 pb-1">
+                                  <div class="chart-progress me-4" data-color="{{ colors[loop.index0 % colors|length] }}" data-series="{{ item.percentage }}" data-progress_variant="true"></div>
+                                  <div class="row w-100 align-items-center">
+                                    <div class="col-9">
+                                      <div class="me-2">
+                                        <h6 class="mb-1 text-truncate" title="{{ type_translations[item.type] if item.type in type_translations else item.type }}">{{ type_translations[item.type] if item.type in type_translations else item.type }}</h6>
+                                        <p class="mb-0 small">{{ item.duration_sec }} saniye</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="text-muted text-center mt-4">Süre dağılımı için veri bulunmamaktadır.</p>
+                        {% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Yeni Grafik: Son Özetleme Süreleri (ApexCharts) -->
+                <div class="col-12 col-xl-7 mb-4">
+                    <div class="card h-100 bg-white">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <h5 class="card-title m-0 me-2"><i class="fas fa-history me-2"></i>Son 7 Özetleme Süreci (Grafik)</h5>
+                             <div class="dropdown">
+                                <button class="btn p-0" type="button" id="lastProcessingChartDropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                  <i class="icon-base ti tabler-dots-vertical icon-22px text-body-secondary"></i>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end" aria-labelledby="lastProcessingChartDropdown">
+                                  <a class="dropdown-item" href="javascript:void(0);">Yenile</a>
+                                  {# Add more options if needed #}
+                                </div>
+                              </div>
+                        </div>
+                        <div class="card-body">
+                            {% if last_processing_times and last_processing_times|length > 0 %}
+                                <div id="lastProcessingApexChart" style="min-height: 315px;"></div>
+                            {% else %}
+                                <p class="text-center text-muted mt-3">Son işlemlere ait veri bulunamadı.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+              </div>
+              <!-- Topic and Instructors End - Modified Layout -->
+
+{% endblock %}
+{% block extra_scripts %}
+  <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script> {# Swiper JS #}
+  <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/vendor/libs/moment/moment.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/vendor/libs/datatables-bs5/datatables-bootstrap5.js') }}"></script>
+  <script src="{{ url_for('static', filename='assets/js/app-academy-dashboard.js') }}"></script> {# This might still run for other elements if not careful #}
+
+  {% if stats and stats.audio_summary_type_counts %}
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Ensure that if stats.audio_summary_type_counts is None, Jinja outputs 'null' (as a string for JSON.parse)
+    // or an empty object string '{}' if that's preferred for non-existent data.
+    // tojson filter on None results in `null` literal, so 'null' string is correct for JSON.parse.
+    const summaryDataJson = '{{ stats.audio_summary_type_counts | tojson | safe if stats and stats.audio_summary_type_counts is defined else "null" }}';
+    const summaryData = JSON.parse(summaryDataJson) || {}; // Fallback to empty object if parsing null
+    const chartLabels = Object.keys(summaryData);
+    const chartSeries = Object.values(summaryData);
+    const totalCount = chartSeries.reduce((a, b) => a + b, 0);
+
+    const donutChartColors = [
+        config.colors.primary,
+        config.colors.success,
+        config.colors.info,
+        config.colors.warning,
+        config.colors.danger,
+        config.colors.secondary
+    ]; // Using theme colors
+
+    const summaryTypeDonutChartEl = document.querySelector('#summaryTypeDonutChart');
+    if (summaryTypeDonutChartEl && chartLabels.length > 0) {
+        const summaryTypeDonutChartConfig = {
+            chart: {
+                height: 170,
+                width: 150,
+                parentHeightOffset: 0,
+                type: 'donut'
+            },
+            labels: chartLabels,
+            series: chartSeries,
+            colors: donutChartColors.slice(0, chartLabels.length),
+            stroke: {
+                width: 0
+            },
+            dataLabels: {
+                enabled: false,
+                formatter: function (val, opt) {
+                    return parseInt(val) + '%'; // This might need adjustment if not showing percentage
+                }
+            },
+            legend: {
+                show: false
+            },
+            tooltip: {
+                theme: false,
+                y: {
+                    formatter: function (value) {
+                        return value + " adet";
+                    }
+                }
+            },
+            grid: {
+                padding: {
+                    top: 0
+                }
+            },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '70%',
+                        labels: {
+                            show: true,
+                            value: {
+                                fontSize: '1.125rem',
+                                fontFamily: config.fontFamily,
+                                color: config.colors.headingColor,
+                                fontWeight: 500,
+                                offsetY: -20,
+                                formatter: function (val) { // Shows the value of the hovered segment
+                                    return val;
+                                }
+                            },
+                            name: {
+                                offsetY: 20,
+                                fontFamily: config.fontFamily
+                            },
+                            total: {
+                                show: true,
+                                fontSize: '.9375rem',
+                                label: 'Toplam',
+                                color: config.colors.textMuted,
+                                formatter: function (w) {
+                                    return totalCount + ' adet';
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        };
+        const summaryTypeDonutChart = new ApexCharts(summaryTypeDonutChartEl, summaryTypeDonutChartConfig);
+        summaryTypeDonutChart.render();
+    } else {
+        if (!summaryTypeDonutChartEl) console.error("summaryTypeDonutChart div element not found.");
+        if (chartLabels.length === 0) console.log("No data for summary type donut chart.");
+    }
+
+    // Horizontal Bar Chart for Summary Type Usage
+    // If summary_type_usage_data is falsy (None, empty dict), Jinja's `else` will output '{}' string.
+    const summaryTypeUsageDataJson = '{{ summary_type_usage_data | tojson | safe if summary_type_usage_data else "{}" }}';
+    const summaryTypeUsageData = JSON.parse(summaryTypeUsageDataJson);
+    const summaryTypeUsageChartEl = document.querySelector('#summaryTypeUsageChart');
+
+    if (summaryTypeUsageChartEl && summaryTypeUsageData.labels && summaryTypeUsageData.labels.length > 0) {
+        const translationMap = {
+            "Extractive": "Çıkarımsal",
+            "Abstractive": "Özetleyici",
+            "Keywords": "Anahtar Kelimeler",
+            "Topics": "Konular",
+            "Questions": "Sorular",
+            "Interview Summary": "Röportaj/Mülakat Özeti",
+            "Meeting Summary": "Toplantı Özeti",
+            "Comprehensive Analysis": "Kapsamlı Analiz",
+            "Education Summary": "Eğitim Özeti",
+            // Add any other specific summary type translations here
+            // e.g., "General Summary": "Genel Özet"
+        };
+
+        const translatedLabels = summaryTypeUsageData.labels.map(label => translationMap[label] || label);
+
+        const horizontalBarChartConfig = {
+            chart: {
+                height: 300 + (summaryTypeUsageData.labels.length * 15), // Adjust height based on number of labels
+                type: 'bar',
+                toolbar: { show: false }
+            },
+            plotOptions: {
+                bar: {
+                    horizontal: true,
+                    barHeight: '70%',
+                    distributed: true,
+                    startingShape: 'rounded',
+                    borderRadiusApplication: 'end',
+                    borderRadius: 7
+                }
+            },
+            grid: {
+                strokeDashArray: 10,
+                borderColor: config.colors.borderColor,
+                xaxis: { lines: { show: true } },
+                yaxis: { lines: { show: false } },
+                padding: { top: -20, bottom: 0, left: 30, right: 0 }
+            },
+            colors: [
+                config.colors.primary, config.colors.info, config.colors.success,
+                config.colors.secondary, config.colors.danger, config.colors.warning,
+                // Add more colors if you expect more than 6 summary types
+                '#28a745', '#6f42c1', '#fd7e14', '#20c997'
+            ].slice(0, summaryTypeUsageData.labels.length),
+            dataLabels: {
+                enabled: true,
+                style: {
+                    colors: [config.colors.white],
+                    fontWeight: 500,
+                    fontSize: '13px',
+                    fontFamily: config.fontFamily
+                },
+                formatter: function (val, opts) {
+                    // Display the percentage inside the bar
+                    return val + '%';
+                },
+                offsetX: 0,
+                dropShadow: { enabled: false }
+            },
+            labels: translatedLabels, // USE TRANSLATED LABELS
+            series: [{
+                name: 'Kullanım Yüzdesi',
+                data: summaryTypeUsageData.percentages
+            }],
+            xaxis: {
+                categories: translatedLabels, // For tooltip reference if needed, not directly displayed
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+                labels: {
+                    style: {
+                        colors: config.colors.textMuted,
+                        fontFamily: config.fontFamily,
+                        fontSize: '13px'
+                    },
+                    formatter: function (val) { return `${val}%`; }
+                },
+                max: 100 // Ensure x-axis goes up to 100%
+            },
+            yaxis: {
+                labels: {
+                    style: {
+                        colors: config.colors.headingColor, // Use a more prominent color for y-axis labels
+                        fontFamily: config.fontFamily,
+                        fontSize: '13px',
+                        fontWeight: 500
+                    },
+                     formatter: function(value, index) {
+                        // Show the label (summary type) and its count
+                        if (translatedLabels[index] && summaryTypeUsageData.counts[index] !== undefined) { // Use translatedLabels
+                             return `${translatedLabels[index]} (${summaryTypeUsageData.counts[index]} dosya)`;
+                        }
+                        return value;
+                    }
+                }
+            },
+            tooltip: {
+                enabled: true,
+                style: { fontSize: '12px' },
+                y: {
+                    formatter: function (val, opts) {
+                        const count = summaryTypeUsageData.counts[opts.dataPointIndex];
+                        return `${val}% (${count} dosya)`;
+                    },
+                    title: {
+                        formatter: function (seriesName, opts) {
+                             return translatedLabels[opts.dataPointIndex]; // Use translatedLabels
+                        }
+                    }
+                }
+            },
+            legend: { show: false }
+        };
+        const summaryTypeUsageChart = new ApexCharts(summaryTypeUsageChartEl, horizontalBarChartConfig);
+        summaryTypeUsageChart.render();
+    } else {
+        if (!summaryTypeUsageChartEl) console.error("summaryTypeUsageChart div element not found.");
+        if (!summaryTypeUsageData.labels || summaryTypeUsageData.labels.length === 0) {
+             summaryTypeUsageChartEl.innerHTML = '<p class="text-muted text-center mt-4">Özet türü kullanım verisi bulunmamaktadır.</p>';
+        }
+    }
+
+    // New ApexChart: Last 5 Processing Times
+    const lastProcessingTimesDataJson = '{{ last_processing_times | tojson | safe if last_processing_times else "[]" }}';
+    const lastProcessingTimesData = JSON.parse(lastProcessingTimesDataJson);
+    const lastProcessingApexChartEl = document.querySelector('#lastProcessingApexChart');
+
+    if (lastProcessingApexChartEl && lastProcessingTimesData.length > 0) {
+        const labels = lastProcessingTimesData.map(item => item.name.length > 15 ? item.name.substring(0, 12) + '...' : item.name); // Shortened labels
+        const processingTimes = lastProcessingTimesData.map(item => parseFloat(item.processing_time_seconds) || 0);
+
+        const verimlilikData = processingTimes.map(time => {
+            let score = 100 - (time * 4);
+            if (time > 20) score = 100 - (time * 2);
+            if (time <= 2) score = 90 + Math.random() * 10;
+            return Math.max(0, Math.min(100, parseFloat(score.toFixed(0))));
+        });
+
+        const lastProcessingApexChartConfig = {
+            series: [{
+                name: 'Özetleme Süresi (sn)',
+                type: 'column',
+                data: processingTimes
+            }, {
+                name: 'Verimlilik Skoru (%)',
+                type: 'line',
+                data: verimlilikData
+            }],
+            chart: {
+                height: 315,
+                type: 'line', // Base type, series can override
+                toolbar: { show: false },
+                zoom: { enabled: false }
+            },
+            colors: [config.colors.warning, config.colors.primary], // Bar color, Line color
+            plotOptions: {
+                bar: {
+                    columnWidth: '45%',
+                    borderRadius: 7,
+                    startingShape: 'rounded',
+                    endingShape: 'rounded'
+                }
+            },
+            stroke: {
+                width: [0, 3], // 0 for bar (no stroke), 3 for line
+                curve: 'smooth' // 'smooth', 'straight', 'stepline'
+            },
+            labels: labels, // For x-axis categories if not specified in xaxis.categories
+            xaxis: {
+                categories: labels,
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+                labels: {
+                    style: {
+                        colors: config.colors.textMuted,
+                        fontFamily: config.fontFamily,
+                        fontSize: '10px' // Smaller font for potentially crowded labels
+                    },
+                    rotate: -45,
+                    rotateAlways: true,
+                    hideOverlappingLabels: false,
+                    trim: false, // Do not trim, rely on truncation and rotation
+                     formatter: function(value) {
+                        // Value is already truncated if needed by `labels` map
+                        return value;
+                    }
+                },
+                tooltip: {
+                    enabled: false // Disable x-axis tooltip, main tooltip is shared
+                }
+            },
+            yaxis: [
+                { // Primary Y-axis (Left) - For Processing Time (Bars)
+                    seriesName: 'Özetleme Süresi (sn)',
+                    axisTicks: { show: true, borderColor: config.colors.borderColor },
+                    axisBorder: { show: true, color: config.colors.borderColor },
+                    labels: {
+                        style: { colors: config.colors.textMuted, fontFamily: config.fontFamily },
+                        formatter: function (val) { return val.toFixed(1) + " s"; }
+                    },
+                    title: {
+                        text: "Süre (saniye)",
+                        style: { color: config.colors.headingColor, fontWeight: 500, fontFamily: config.fontFamily }
+                    }
+                },
+                { // Secondary Y-axis (Right) - For Verimlilik Skoru (Line)
+                    seriesName: 'Verimlilik Skoru (%)',
+                    opposite: true,
+                    axisTicks: { show: true, borderColor: config.colors.borderColor },
+                    axisBorder: { show: true, color: config.colors.borderColor },
+                    labels: {
+                        style: { colors: config.colors.textMuted, fontFamily: config.fontFamily },
+                        formatter: function (val) { return val.toFixed(0) + "%"; }
+                    },
+                    title: {
+                        text: "Verimlilik Skoru (%)",
+                        style: { color: config.colors.headingColor, fontWeight: 500, fontFamily: config.fontFamily }
+                    },
+                    min: 0,
+                    max: 100
+                }
+            ],
+            legend: {
+                position: 'bottom',
+                horizontalAlign: 'center',
+                fontFamily: config.fontFamily,
+                markers: {
+                    width: 8,
+                    height: 8,
+                    radius: 10, // Circular markers
+                    offsetX: -3
+                },
+                itemMargin: {
+                    horizontal: 10,
+                },
+                labels: {
+                    colors: config.colors.textMuted
+                }
+            },
+            grid: {
+                borderColor: config.colors.borderColor,
+                strokeDashArray: 7, // Dashed grid lines
+                padding: {
+                    top: -10,
+                    bottom: -10,
+                    left: 5,
+                    right: 5
+                }
+            },
+            tooltip: {
+                shared: true,
+                intersect: false,
+                theme: 'light', // or 'dark' based on your theme, or remove for auto
+                style: { fontSize: '13px', fontFamily: config.fontFamily },
+                x: {
+                    formatter: function (val, { series, seriesIndex, dataPointIndex, w }) {
+                        // Use original full name for tooltip title
+                        return lastProcessingTimesData[dataPointIndex].name;
+                    }
+                },
+                y: {
+                    formatter: function(value, { series, seriesIndex, dataPointIndex, w }) {
+                        if (seriesIndex === 0) { // Bar series - Özetleme Süresi
+                            return value.toFixed(2) + " sn";
+                        } else { // Line series - Verimlilik Skoru
+                            return value.toFixed(0) + "%";
+                        }
+                    }
+                }
+            },
+            responsive: [{
+                breakpoint: 600, // Example breakpoint
+                options: {
+                    xaxis: {
+                        labels: {
+                            style: { fontSize: '9px' },
+                            rotate: -60
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            columnWidth: '60%'
+                        }
+                    },
+                    legend: {
+                        itemMargin: { horizontal: 5 },
+                        fontSize: '10px'
+                    }
+                }
+            }]
+        };
+
+        const lastProcessingApexChart = new ApexCharts(lastProcessingApexChartEl, lastProcessingApexChartConfig);
+        lastProcessingApexChart.render();
+
+    } else if (lastProcessingApexChartEl && lastProcessingTimesData.length === 0) {
+        // Handled by Jinja: <p class="text-center text-muted mt-3">Son işlemlere ait veri bulunamadı.</p>
+    } else if (!lastProcessingApexChartEl && lastProcessingTimesData.length > 0) {
+        console.error("lastProcessingApexChart div element not found.");
+    }
+  });
+  </script>
+  {% endif %}
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Data for the table (passed from Flask)
+    // Ensure user_table_data is properly JSON-serialized and unescaped if passed directly
+    // For example, in your Flask route:
+    // return render_template('index.html', user_table_data=json.dumps(your_data_list))
+    // Then in template: const userTableData = JSON.parse('{{ user_table_data | safe }}');
+    // Or, if passing directly as a Python list of dicts to render_template:
+    // If user_table_data is falsy (None, empty list), Jinja's `else` will output '[]' string.
+    const userTableDataJson = '{{ user_table_data | tojson | safe if user_table_data else "[]" }}';
+    const userTableData = JSON.parse(userTableDataJson);
+
+    const dt_user_table_element = document.querySelector('.datatables-user-data');
+
+    if (dt_user_table_element) {
+      // Generate URL patterns using Jinja, to be completed by JavaScript
+      // For routes with typed parameters like <int:chat_id>, generate a URL with a dummy integer,
+      // then replace that dummy integer in JS to create the pattern.
+      const jsDummyChatId = 999999999; // JavaScript constant for the replace operation
+      const chatUrlWithDummyId = "{{ url_for('main.chat', chat_id=999999999) }}"; // Jinja uses the literal integer
+      const chatUrlPattern = chatUrlWithDummyId.replace(String(jsDummyChatId), '__CHAT_ID__');
+
+      const newChatUrlBase = "{{ url_for('main.new_chat') }}"; // Base URL for new_chat, query params to be appended by JS
+
+      new DataTable(dt_user_table_element, {
+        data: userTableData,
+        columns: [
+          { data: null, defaultContent: '', orderable: false, className: 'control' }, // For responsive control
+          { data: 'id' },
+          { data: 'name' },
+          { data: 'type' },
+          { data: 'date' },
+          { data: 'duration_page', orderable: false, searchable: false }, 
+          { data: 'actions', orderable: false, searchable: false }
+        ],
+        columnDefs: [
+          {
+            // For Responsive
+            targets: 0,
+            responsivePriority: 2,
+            render: function (data, type, full, meta) {
+              return '';
+            }
+          },
+          {
+            targets: 1, // ID column
+            responsivePriority: 4 // Adjusted priority
+          },
+          {
+            targets: 2, // Name column
+            responsivePriority: 1,
+            render: function(data, type, full, meta) {
+              return '<span class="text-truncate" title="' + data + '">' + data + '</span>'; // Added title for full name on hover
+            }
+          },
+          {
+            targets: 3, // Type column
+            responsivePriority: 3 // Adjusted priority
+          },
+          {
+            targets: 4, // Date column
+            responsivePriority: 4, 
+            render: function(data, type, full, meta) {
+              return data ? moment(data).format('YYYY-MM-DD') : '';
+            }
+          },
+          {
+            targets: 5, // Duration / Page Count column - NEW
+            responsivePriority: 2,
+            render: function(data, type, full, meta) {
+              if (full.type === 'Audio' && typeof full.duration_sec !== 'undefined' && full.duration_sec !== null) {
+                return parseFloat(full.duration_sec).toFixed(2) + ' s';
+              } else if (full.type === 'PDF' && typeof full.page_count !== 'undefined' && full.page_count !== null) {
+                return full.page_count + ' sayfa';
+              }
+              return 'N/A';
+            }
+          },
+          {
+            targets: 6, // Actions column - Index adjusted
+            responsivePriority: 1,
+            render: function(data, type, full, meta) {
+              let actionButtonHtml = '';
+              if (full.chat_id) {
+                let viewChatUrl = chatUrlPattern.replace('__CHAT_ID__', encodeURIComponent(full.chat_id));
+                actionButtonHtml = `<a href="${viewChatUrl}" class="btn btn-sm btn-info">View Chat</a>`;
+              } else {
+                let startChatUrl = newChatUrlBase;
+                if (full.type === 'Audio') {
+                  startChatUrl += `?source_type=audio&source_id=${encodeURIComponent(full.id)}`;
+                } else if (full.type === 'PDF') {
+                  startChatUrl += `?source_type=pdf&source_id=${encodeURIComponent(full.id)}`;
+                }
+                actionButtonHtml = `<a href="${startChatUrl}" class="btn btn-sm btn-success">Start Chat</a>`;
+              }
+              // You can add more buttons here, e.g., for deleting the file
+              // actionButtonHtml += ` <a href="/delete-item/${encodeURIComponent(full.id)}?type=${encodeURIComponent(full.type.toLowerCase())}" class="btn btn-sm btn-danger">Delete</a>`;
+              return actionButtonHtml;
+            }
+          }
+        ],
+        order: [[1, 'asc']], // Default order by ID
+        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 75, 100],
+        language: {
+          search: '_INPUT_',
+          searchPlaceholder: 'Search data...',
+          paginate: {
+            next: '<i class="icon-base ti tabler-chevron-right scaleX-n1-rtl icon-18px"></i>',
+            previous: '<i class="icon-base ti tabler-chevron-left scaleX-n1-rtl icon-18px"></i>'
+          }
+        },
+        responsive: {
+          details: {
+            display: DataTable.Responsive.display.modal({
+              header: function (row) {
+                var data = row.data();
+                return 'Details for ' + data.name;
+              }
+            }),
+            type: 'column',
+            renderer: DataTable.Responsive.renderer.tableAll({
+              tableClass: 'table'
+            })
+          }
+        }
+      });
+    }
+    // Filter form control to default size
+    // ? setTimeout used for data-table initialization
+    setTimeout(() => {
+        const dtCustomElements = document.querySelectorAll('.dataTables_length select, .dataTables_filter input');
+        dtCustomElements.forEach(el => {
+            el.classList.add('form-control-sm');
+        });
+    }, 200);
+  });
+  </script>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var swiper = new Swiper('#swiper-with-pagination-cards', {
+      loop: true, // Optional: if you want looping
+      slidesPerView: 1, // Show one slide at a time
+      spaceBetween: 30, // Optional: space between slides
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+      },
+      // Ensure the container has some height if slides have variable content or images are loading
+      // autoHeight: true, // Uncomment if slides have different heights and you want the container to adjust
+    });
+  });
+  </script>
+{% endblock %}

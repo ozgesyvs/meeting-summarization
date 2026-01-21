@@ -1,0 +1,374 @@
+/* Vanta Background Container */
+#vanta-bg-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0; /* Behind all other page content */
+}
+
+/* General Page Structure (Adopted from edit_profile.css) */
+.profile-page-content-wrapper { /* Renamed to avoid conflict if both pages are loaded weirdly, but similar concept */
+  position: relative;
+  z-index: 1;
+  padding-top: 2rem; 
+  padding-bottom: 2rem;
+}
+
+/* Card Styling (Adopted from edit_profile.css) */
+.card {
+  border-radius: 18px; 
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07); 
+  overflow: hidden;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  margin-bottom: 2.5rem; 
+}
+
+/* Light theme card with backdrop */
+[data-bs-theme="light"] .card {
+  background: rgba(255, 255, 255, 0.75); 
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* Dark theme card with backdrop */
+[data-bs-theme="dark"] .card {
+  background: rgba(30, 33, 65, 0.75); 
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card:hover {
+  transform: translateY(-6px) scale(1.01); 
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
+}
+
+[data-bs-theme="dark"] .card:hover {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); 
+}
+
+.card-header {
+  background-color: transparent; 
+  border-bottom: 1px solid rgba(var(--bs-body-color-rgb), 0.08); 
+  padding: 1.75rem; 
+  font-weight: 600;
+}
+
+[data-bs-theme="dark"] .card-header {
+  border-bottom: 1px solid rgba(var(--bs-light-rgb), 0.1);
+}
+
+.card-body {
+  padding: 2rem; 
+}
+
+/* Profile Title Styling (Adopted from edit_profile.css) */
+.profile-main-title { /* New class for the main profile name title */
+  font-size: 1.75rem; /* Reduced font size */
+  font-weight: 600;
+  margin-bottom: 0.25rem; /* Reduced margin bottom */
+  color: var(--bs-emphasis-color);
+}
+
+[data-bs-theme="dark"] .profile-main-title {
+  color: var(--bs-light);
+}
+
+.profile-username {
+  font-size: 1rem; /* Slightly reduced font size */
+  color: var(--bs-secondary-color);
+  margin-bottom: 1rem; /* Reduced margin bottom */
+}
+
+/* Styling for the new user-details-group and adjusting its children */
+.user-details-group {
+  display: flex;
+  flex-direction: column;
+  /* align-items: flex-start; /* Default for LTR, aligns items to the start of the cross axis */
+  /* justify-content: center; /* Centers items on the main axis if needed */
+  margin-bottom: 0.5rem; /* Add some space below the group */
+}
+
+.user-details-group .profile-main-title,
+.user-details-group .profile-username {
+  margin-bottom: 0.15rem; /* Reduce bottom margin for tighter packing */
+}
+
+.user-details-group ul.list-inline {
+  margin-top: 0.25rem; /* Small margin above the list */
+  margin-bottom: 0 !important; /* Remove default bottom margin from ul */
+}
+
+
+/* Animated Gradient Text for section headers (like "About", "Activity Timeline") */
+.section-header-animated {
+  background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+  background-size: 250% auto;
+  -webkit-background-clip: text; 
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-text-dynamic 4s linear infinite;
+  display: inline-block;
+  font-weight: 600; 
+  font-size: 1.5rem; /* Suitable for section titles */
+  margin-bottom: 1.5rem;
+}
+
+[data-bs-theme="dark"] .section-header-animated {
+  background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+  background-size: 250% auto;
+}
+
+@keyframes shimmer-text-dynamic { 
+  0% { background-position: 200% center; } 
+  100% { background-position: -200% center; } 
+}
+
+/* Profile Header Banner and Image Styling */
+@keyframes animatedGradientBackground {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.profile-header-card { /* The main card holding banner and user info */
+  overflow: hidden; /* Changed to hidden to ensure child elements conform to border-radius */
+  /* Reverted: No animated background for the entire card */
+}
+
+/* Dark theme adjustments for header card if needed, or rely on variable overrides */
+[data-bs-theme="dark"] .profile-header-card {
+  /* Reverted */
+}
+
+.user-profile-header-banner { /* This div will now be the animated gradient */
+  width: 100%;
+  height: 200px; /* Keep the original banner height */
+  border-radius: 18px 18px 0 0; /* Match card's top radius */
+  background: linear-gradient(120deg, var(--bs-primary), var(--bs-info), var(--bs-success), var(--bs-primary));
+  background-size: 300% 300%;
+  animation: animatedGradientBackground 10s ease infinite;
+  position: relative; /* For positioning icons */
+  display: flex; /* To help center icons if needed, or manage their flow */
+  align-items: center; /* Vertically center icons */
+  justify-content: center; /* Horizontally center icons */
+  overflow: hidden; /* Keep animations contained */
+}
+
+.animated-icons-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 20px; /* Space between icons */
+  z-index: 1; /* Above the gradient background */
+}
+
+.header-icon {
+  width: 60px !important; /* Adjust size as needed */
+  height: 60px !important; /* Adjust size as needed */
+  opacity: 0.8;
+  animation: float 6s ease-in-out infinite;
+}
+
+.header-icon.icon-pdf {
+  animation-delay: 0s;
+}
+
+.header-icon.icon-audio {
+  animation-delay: -3s; /* Offset animation for variety */
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px) translateX(0px) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-15px) translateX(10px) rotate(5deg) scale(1.05);
+  }
+  50% {
+    transform: translateY(0px) translateX(0px) rotate(0deg) scale(1);
+  }
+  75% {
+    transform: translateY(15px) translateX(-10px) rotate(-5deg) scale(0.95);
+  }
+  100% {
+    transform: translateY(0px) translateX(0px) rotate(0deg) scale(1);
+  }
+}
+
+
+[data-bs-theme="dark"] .user-profile-header-banner {
+  background: linear-gradient(120deg, var(--bs-info), var(--bs-primary), var(--bs-indigo), var(--bs-info)); /* Darker/different gradient for dark mode */
+  background-size: 300% 300%;
+  animation: animatedGradientBackground 10s ease infinite;
+}
+
+.user-profile-header-banner img {
+  display: none; /* Hide the actual image, as the div itself is the gradient */
+}
+
+.user-profile-avatar-wrapper {
+  width: 192px; /* 180px image + 2*6px border */
+  height: 192px; /* 180px image + 2*6px border */
+  border-radius: 50%;
+  padding: 6px; /* Thickness of the gradient border */
+  /* Reverted to independent shimmering gradient */
+  background: linear-gradient(75deg, #C7CEEA, #E0E7FF, #B4C8E4, #EAE4F2, #A092B8, #E0E7FF, #8FA9C7, #EAE4F2);
+  background-size: 300% 300%;
+  animation: animatedGradientBackground 8s ease-in-out infinite; /* Reverted animation timing */
+  margin-top: -96px; /* (192px / 2) */
+  margin-left: 2rem;
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+}
+
+[data-bs-theme="dark"] .user-profile-avatar-wrapper {
+  /* Reverted to independent shimmering gradient for dark theme */
+  background: linear-gradient(75deg, #A092B8, #8FA9C7, #C7CEEA, #E0E7FF, #B4C8E4, #EAE4F2, #A092B8, #E0E7FF);
+  background-size: 300% 300%;
+  animation: animatedGradientBackground 8s ease-in-out infinite; /* Reverted animation timing */
+}
+
+.user-profile-img {
+  display: block;
+  width: 100%; /* Fills the padded area of wrapper, becomes 180px */
+  height: 100%; /* Fills the padded area of wrapper, becomes 180px */
+  border-radius: 50%;
+  object-fit: cover;
+  /* No box-shadow or pseudo-elements needed here anymore */
+}
+
+
+.profile-info-section {
+  padding: 0.75rem 2rem 0.5rem 2rem; /* Further reduced bottom padding */
+}
+
+.profile-actions {
+  margin-top: 1.75rem; /* Further increased margin top to move button down */
+  text-align: right; /* Align button to the right */
+}
+
+.profile-actions .btn {
+  border-radius: 20px; /* Pill-shaped button */
+  padding: 0.5rem 1.5rem;
+}
+
+
+/* About User / Overview / Contacts list styling */
+.list-unstyled .list-item-profile {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.25rem; /* Increased spacing */
+  font-size: 0.95rem;
+}
+
+.list-item-profile .icon-base {
+  color: var(--bs-primary);
+  margin-right: 1rem; /* Space after icon */
+  font-size: 1.25rem; /* Slightly larger icons */
+}
+[data-bs-theme="dark"] .list-item-profile .icon-base {
+  color: var(--bs-info);
+}
+
+.list-item-profile .fw-medium {
+  color: var(--bs-emphasis-color);
+  margin-right: 0.5rem;
+}
+.list-item-profile span:not(.fw-medium):not(.icon-base) {
+  color: var(--bs-secondary-color);
+}
+
+
+/* Activity Timeline Styling */
+.timeline-item-transparent .timeline-point {
+  background-color: var(--bs-primary) !important; /* Ensure visibility */
+}
+[data-bs-theme="dark"] .timeline-item-transparent .timeline-point {
+  background-color: var(--bs-info) !important;
+}
+
+.timeline-header h6 {
+  font-weight: 500;
+  color: var(--bs-emphasis-color);
+}
+.timeline-header small {
+  font-size: 0.8rem;
+}
+
+/* General layout for profile page columns */
+.profile-col-left {
+  /* styles for the left column (About, Overview) */
+}
+.profile-col-right {
+  /* styles for the right column (Activity Timeline) */
+}
+
+/* Responsive adjustments for profile header */
+@media (max-width: 991.98px) { /* lg breakpoint */
+  .user-profile-header-banner {
+    height: 200px;
+  }
+  .user-profile-avatar-wrapper {
+    /* For 120px image with 5px border */
+    width: 130px; /* 120px + 2*5px */
+    height: 130px;
+    padding: 5px;
+    margin-top: -65px; /* 130px / 2 */
+    display: flex; /* Keep these for centering the wrapper itself */
+    justify-content: center;
+    margin-left: 0;
+  }
+  /* .user-profile-img styles (width: 100%, height: 100%) adapt automatically */
+  .profile-info-section {
+    text-align: center;
+    padding-top: 1rem; /* Reduce top padding when avatar is centered */
+  }
+  .profile-main-title {
+    font-size: 1.75rem;
+  }
+  .profile-username {
+    font-size: 1rem;
+  }
+  .profile-actions {
+    text-align: center;
+    margin-top: 1.5rem;
+  }
+  .list-inline.gap-4 { /* For user details like username, location, joined date */
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 767.98px) { /* md breakpoint */
+  .profile-main-title {
+    font-size: 1.5rem;
+  }
+   .list-inline.gap-4 li {
+    margin-bottom: 0.5rem; /* Stack items a bit better on small screens */
+  }
+}
+
+/* Ensure flash messages are styled similarly to edit_profile */
+.alert {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  animation: fadeInDown 0.6s ease-out;
+  padding: 1.25rem;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-25px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

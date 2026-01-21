@@ -1,0 +1,913 @@
+{% extends 'base.html' %}
+
+{% block title %}Ses Dökümü - Yapay Zeka Destekli{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Consistent with existing theme variables */
+  :root {
+    --primary-color: #0d6efd;
+    --primary-dark: #0b5ed7;
+    --secondary-color: #6c757d;
+    --accent-color: #3b82f6;
+    --accent-light: #93c5fd;
+    --dark-color: #212529;
+    --light-color: #f8f9fa;
+    --border-color: #dee2e6;
+    --success-color: #198754;
+  }
+
+  /* Dark mode support - will integrate with base theme */
+  [data-bs-theme="dark"] {
+    --primary-color: #3b82f6;
+    --primary-dark: #2563eb;
+    --secondary-color: #9ca3af;
+    --accent-color: #60a5fa;
+    --accent-light: #93c5fd;
+    --dark-color: #f8f9fa;
+    --light-color: #111827;
+    --border-color: #374151;
+    --success-color: #10b981;
+  }
+
+  /* Vanta Container Styling */
+  #vanta-bg-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw; /* Cover full viewport width */
+    height: 100vh; /* Cover full viewport height */
+    z-index: 0;   /* Behind all other page content */
+  }
+
+  /* Main section styling */
+  .transcription-section {
+    display: flex;
+    align-items: center;
+    padding: 2rem 0;
+    background-color: transparent;
+    min-height: calc(100vh - 200px);
+    position: relative; /* For z-index stacking */
+    z-index: 1; /* Above the Vanta background */
+  }
+
+  /* Form controls */
+  .form-control {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .form-control:focus {
+    box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.15);
+  }
+
+  /* Button styling */
+  .btn-primary {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease;
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+  }
+
+  /* Drop zone styling */
+  .file-upload-wrapper {
+    position: relative;
+    margin-bottom: 1rem; /* Increased margin */
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.4); /* Slightly more transparent */
+    border: 2px dashed var(--accent-color); /* Use accent color for border */
+    border-radius: 0.75rem; /* Slightly larger radius */
+    padding: 2rem; /* Increased padding */
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  [data-bs-theme="dark"] .file-upload-wrapper {
+    background-color: rgba(var(--bs-dark-rgb), 0.25); /* Adjusted for dark theme */
+    border-color: var(--accent-light);
+  }
+
+  .file-upload-wrapper:hover {
+    border-color: var(--primary-dark); /* Darker primary on hover */
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.6);
+    transform: scale(1.01); /* Slight zoom on hover */
+    box-shadow: 0 0.25rem 0.75rem rgba(var(--bs-primary-rgb), 0.1);
+  }
+  [data-bs-theme="dark"] .file-upload-wrapper:hover {
+    border-color: var(--accent-color);
+    background-color: rgba(var(--bs-dark-rgb), 0.35);
+    box-shadow: 0 0.25rem 0.75rem rgba(var(--bs-info-rgb), 0.1);
+  }
+  .file-upload-wrapper.border-primary { /* When a file is dragged over or selected */
+    border-style: solid;
+    border-color: var(--primary-color) !important; /* Ensure primary color is applied */
+  }
+
+  .file-upload-wrapper input[type="file"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .file-name {
+    margin-top: 0.5rem;
+    font-weight: 500;
+    display: none;
+  }
+
+  .upload-icon {
+    font-size: 2rem;
+    color: var(--secondary-color);
+    margin-bottom: 1rem;
+  }
+
+  .progress {
+    height: 0.375rem;
+    margin-top: 0.5rem;
+    display: none;
+  }
+
+  /* Feature styling */
+  .feature-container {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(248, 249, 250, 0.05));
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--primary-color);
+    transition: all 0.3s ease;
+  }
+
+  [data-bs-theme="dark"] .feature-container {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(30, 41, 59, 0.3));
+    border-left: 3px solid var(--accent-color);
+  }
+
+  .feature-container:hover {
+    transform: translateX(3px);
+    box-shadow: 0 0.375rem 0.75rem rgba(0, 0, 0, 0.08);
+  }
+
+  .feature-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-icon {
+    background-color: rgba(59, 130, 246, 0.1);
+    border-radius: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+  }
+
+  .feature-icon svg {
+    color: var(--accent-color);
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .feature-title {
+    font-weight: 600;
+    margin: 0;
+    font-size: 1.1rem;
+  }
+
+  .feature-description {
+    color: var(--secondary-color);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  /* Main content container */
+  .main-container {
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* Image styling */
+  .img-wrapper {
+    position: relative;
+    text-align: center; /* Center the object tag */
+    margin-bottom: 1.5rem;
+    min-height: 400px; /* Prevent layout collapse during image switch */
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Center the object/img if it's smaller */
+    padding: 1rem;
+  }
+
+  #promptImageObject { /* Target the object tag */
+    max-width: 100%;
+    width: auto; /* Allow SVG to determine its width based on height */
+    height: auto;
+    max-height: 400px; /* Max height for the SVG */
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    display: block;
+  }
+
+  #promptImageObject.visible {
+    opacity: 1;
+  }
+  
+  .img-bg-shape {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    height: 10px;
+    background-color: rgba(59, 130, 246, 0.1);
+    filter: blur(10px);
+    border-radius: 50%;
+    z-index: 1;
+  }
+  
+  /* Left content section */
+  .left-content {
+    padding-right: 2rem;
+  }
+  
+  /* Right form section */
+  .right-content {
+    padding-left: 2rem;
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 991.98px) {
+    .transcription-section {
+      min-height: auto;
+      padding: 2rem 0;
+    }
+    
+    .left-content, .right-content {
+      padding: 1rem 0;
+    }
+  }
+  
+  /* Page header styling */
+  .page-header {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .page-subheader {
+    font-size: 1.2rem;
+    color: var(--secondary-color);
+    margin-bottom: 2rem;
+    min-height: 60px; /* Ensure space for text, adjust as needed */
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+    opacity: 0; /* Start hidden for animation */
+    transform: translateY(10px);
+  }
+  .page-subheader.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Enhanced Form Styling */
+  .form-section {
+    background-color: rgba(var(--bs-body-bg-rgb), 0.85); /* Use theme's body background for base */
+    border-radius: 1rem; /* Slightly larger radius */
+    padding: 2.5rem; /* More padding */
+    box-shadow: 0 8px 25px rgba(var(--bs-emphasis-color-rgb), 0.1); /* Softer, more diffused shadow */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(var(--bs-emphasis-color-rgb), 0.1);
+    transition: all 0.3s ease-in-out;
+  }
+
+  .form-section:hover {
+    box-shadow: 0 12px 35px rgba(var(--bs-emphasis-color-rgb), 0.15);
+    transform: translateY(-2px);
+  }
+
+  [data-bs-theme="dark"] .form-section {
+    background-color: rgba(var(--bs-dark-rgb), 0.7); /* Darker, more distinct */
+    border: 1px solid rgba(var(--bs-light-rgb), 0.15);
+    box-shadow: 0 8px 25px rgba(0,0,0, 0.3);
+  }
+  [data-bs-theme="dark"] .form-section:hover {
+     box-shadow: 0 12px 35px rgba(0,0,0, 0.4);
+  }
+
+  .form-control, .form-select { /* Ensure form-select is also styled */
+    background-color: rgba(var(--bs-body-bg-rgb), 0.7) !important; /* important to override bootstrap */
+    border: 1px solid var(--border-color);
+    color: var(--bs-body-color);
+    padding: 0.75rem 1rem; /* More padding */
+    border-radius: 0.5rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .form-control:focus, .form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.2);
+    background-color: rgba(var(--bs-body-bg-rgb), 0.9) !important;
+  }
+
+  [data-bs-theme="dark"] .form-control, [data-bs-theme="dark"] .form-select {
+    background-color: rgba(var(--bs-dark-rgb), 0.5) !important;
+    border: 1px solid rgba(var(--bs-light-rgb), 0.2);
+    color: var(--bs-light-color);
+  }
+  [data-bs-theme="dark"] .form-control:focus, [data-bs-theme="dark"] .form-select:focus {
+    border-color: var(--accent-light);
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-info-rgb), 0.25);
+    background-color: rgba(var(--bs-dark-rgb), 0.7) !important;
+  }
+  
+  .form-floating > .form-control:focus ~ label,
+  .form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: var(--primary-color); /* Make floating label color consistent */
+  }
+
+  [data-bs-theme="dark"] .form-floating > .form-control:focus ~ label,
+  [data-bs-theme="dark"] .form-floating > .form-control:not(:placeholder-shown) ~ label {
+    color: var(--accent-light);
+  }
+  
+  .form-floating > .form-control:-webkit-autofill ~ label { /* Handle autofill styles */
+      color: var(--primary-color) !important;
+  }
+  [data-bs-theme="dark"] .form-floating > .form-control:-webkit-autofill ~ label {
+      color: var(--accent-light) !important;
+  }
+
+  .file-upload-wrapper {
+    border: 2px dashed var(--accent-color);
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.5); /* Use tertiary for subtle difference */
+    padding: 2rem; /* More padding */
+    transition: all 0.3s ease; /* Added transition for hover effect */
+  }
+  [data-bs-theme="dark"] .file-upload-wrapper {
+    border-color: var(--accent-light);
+    background-color: rgba(var(--bs-dark-rgb), 0.3);
+  }
+
+  .file-upload-wrapper:hover {
+    border-color: var(--primary-dark);
+    background-color: rgba(var(--bs-tertiary-bg-rgb), 0.7);
+    transform: scale(1.02); /* Slight zoom on hover */
+  }
+  [data-bs-theme="dark"] .file-upload-wrapper:hover {
+    border-color: var(--accent-color);
+    background-color: rgba(var(--bs-dark-rgb), 0.4);
+  }
+
+  .btn-primary {
+    padding: 0.75rem 1.5rem; /* Larger button */
+    font-weight: 500;
+    background-image: linear-gradient(to right, var(--primary-color) 0%, var(--accent-color) 50%, var(--primary-color) 100%);
+    background-size: 200% auto;
+    color: white !important; /* Ensure text is white */
+    border: none;
+    box-shadow: 0 4px 15px 0 rgba(var(--bs-primary-rgb), 0.35);
+  }
+  .btn-primary:hover {
+    background-position: right center; /* change the direction of the change here */
+    box-shadow: 0 6px 20px 0 rgba(var(--bs-primary-rgb), 0.45);
+    transform: translateY(-3px);
+  }
+  [data-bs-theme="dark"] .btn-primary {
+    box-shadow: 0 4px 15px 0 rgba(var(--bs-info-rgb), 0.25);
+  }
+  [data-bs-theme="dark"] .btn-primary:hover {
+    box-shadow: 0 6px 20px 0 rgba(var(--bs-info-rgb), 0.35);
+  }
+
+  /* Animations for image switching */
+  @keyframes fadeInImage {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .fade-in-image {
+    animation: fadeInImage 0.6s ease-out forwards;
+  }
+  
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } } /* Keep existing if used elsewhere */
+  @keyframes shimmer-text-dynamic { 0% { background-position: 200% center; } 100% { background-position: -200% center; } }
+  
+  /* Animated gradient text from second page */
+  .animated-gradient-text {
+    background: linear-gradient(90deg, var(--bs-primary), var(--bs-info), var(--bs-primary));
+    background-size: 250% auto;
+    -webkit-background-clip: text; 
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer-text-dynamic 4s linear infinite;
+    display: inline-block;
+  }
+  [data-bs-theme="dark"] .animated-gradient-text {
+    background: linear-gradient(90deg, var(--bs-info), var(--bs-primary), var(--bs-info));
+    background-size: 250% auto;
+  }
+
+  #audioFormTitle { /* For adjusting the main form title position */
+    position: relative;
+    left: 6.5rem; /* Increased shift to the right */
+    /* font-weight will be inherited or default (likely 500 for h3) */
+  }
+
+  /* Loader CSS */
+  .loader-container {
+    display: none; /* Hidden by default */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+    z-index: 9999; /* Ensure it's on top */
+    justify-content: center;
+    align-items: center;
+  }
+
+  .wave-menu {
+    border: 4px solid #545FE5;
+    border-radius: 50px;
+    width: 200px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    transition: ease 0.2s;
+    position: relative;
+    background: #fff;
+  }
+
+  .wave-menu li {
+    list-style: none;
+    height: 30px;
+    width: 4px;
+    border-radius: 10px;
+    background: #545FE5;
+    margin: 0 6px;
+    padding: 0;
+    animation-name: wave1;
+    animation-duration: 0.3s;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+    transition: ease 0.2s;
+  }
+
+  .wave-menu:hover > li {
+    background: #fff;
+  }
+
+  .wave-menu:hover {
+    background: #545FE5;
+  }
+
+  .wave-menu li:nth-child(2) {
+    animation-name: wave2;
+    animation-delay: 0.2s;
+  }
+
+  .wave-menu li:nth-child(3) {
+    animation-name: wave3;
+    animation-delay: 0.23s;
+    animation-duration: 0.4s;
+  }
+
+  .wave-menu li:nth-child(4) {
+    animation-name: wave4;
+    animation-delay: 0.1s;
+    animation-duration: 0.3s;
+  }
+
+  .wave-menu li:nth-child(5) {
+    animation-delay: 0.5s;
+  }
+
+  .wave-menu li:nth-child(6) {
+    animation-name: wave2;
+    animation-duration: 0.5s;
+  }
+
+  .wave-menu li:nth-child(8) {
+    animation-name: wave4;
+    animation-delay: 0.4s;
+    animation-duration: 0.25s;
+  }
+
+  .wave-menu li:nth-child(9) {
+    animation-name: wave3;
+    animation-delay: 0.15s;
+  }
+
+  @keyframes wave1 {
+    from {
+      transform: scaleY(1);
+    }
+
+    to {
+      transform: scaleY(0.5);
+    }
+  }
+
+  @keyframes wave2 {
+    from {
+      transform: scaleY(0.3);
+    }
+
+    to {
+      transform: scaleY(0.6);
+    }
+  }
+
+  @keyframes wave3 {
+    from {
+      transform: scaleY(0.6);
+    }
+
+    to {
+      transform: scaleY(0.8);
+    }
+  }
+
+  @keyframes wave4 {
+    from {
+      transform: scaleY(0.2);
+    }
+
+    to {
+      transform: scaleY(0.5);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Vanta background container -->
+<div id="vanta-bg-container"></div>
+
+<div class="transcription-section">
+  <div class="container main-container">
+    <div class="row g-4">
+      <!-- Left content - Information -->
+      <div class="col-lg-6 left-content">
+        <!-- Image illustration -->
+        <div class="img-wrapper">
+          <object type="image/svg+xml" data="{{ url_for('static', filename='img/illustrations/undraw_book-writer_ri5u.svg') }}" id="promptImageObject" class="img-fluid">
+            <!-- Fallback image if SVG is not supported -->
+            <img src="{{ url_for('static', filename='img/illustrations/undraw_book-writer_ri5u.svg') }}" alt="Ses Dökümü" class="img-fluid">
+          </object>
+          <div class="img-bg-shape"></div>
+        </div>
+        
+        <h1 class="page-header animated-gradient-text" id="promptPageHeader">Sesi Yapay Zeka Hassasiyetiyle Metne Dönüştürün</h1>
+        <p class="page-subheader" id="promptPageSubheader">Gelişmiş yapay zeka destekli döküm hizmetimizle kayıtlarınızı anında doğru metne dönüştürün.</p>
+      </div>
+      
+      <!-- Right form column -->
+      <div class="col-lg-6 right-content">
+        <div class="form-section">
+          <h3 class="text-center mb-4 animated-gradient-text" id="audioFormTitle">Ses Dosyanızı Yükleyin</h3>
+          
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show py-2" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+          
+          <form method="post" enctype="multipart/form-data" id="uploadForm">
+            {{ form.hidden_tag() }}
+            
+            <div class="file-upload-wrapper mb-4" id="dropzone">
+              <div class="upload-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" class="bi bi-file-earmark-music" viewBox="0 0 16 16">
+                  <path d="M11 6.64a1 1 0 0 0-1.243-.97l-1 .25A1 1 0 0 0 8 6.89v4.306A2.572 2.572 0 0 0 7 11c-.5 0-.974.134-1.338.377-.36.24-.662.628-.662 1.123s.301.883.662 1.123c.364.243.839.377 1.338.377.5 0 .974-.134 1.338-.377.36-.24.662-.628.662-1.123V8.89l2-.5V6.64z"/>
+                  <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                </svg>
+              </div>
+              <h6 class="mb-2">Ses dosyanızı sürükleyip bırakın</h6>
+              <p class="text-muted small">veya dosyalarınıza göz atmak için tıklayın</p>
+              {{ form.audio(class="form-control", accept="audio/*", id="audioInput") }}
+              <div class="file-name" id="fileName"></div>
+              <div class="progress" id="uploadProgress">
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%"></div>
+              </div>
+            </div>
+            
+            <div class="form-floating mb-4">
+              {{ form.prompt(class="form-control", placeholder="İstem girin (isteğe bağlı)", id="promptInput") }}
+              {{ form.prompt.label(for="promptInput") }}
+              {% for error in form.prompt.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+            
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-text-fill me-2" viewBox="0 0 16 16">
+                  <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zM4 10.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7a.5.5 0 0 1-.5-.5m.5 2.5a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/>
+                </svg>
+                Özeti Başlat
+              </button>
+            </div>
+            <div class="text-center mt-3">
+              <small class="text-muted">Desteklenen formatlar: MP3, WAV (maksimum 100MB)</small>
+            </div>
+          </form>
+          
+          <br>
+          <div class="feature-container">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-lightning-charge" viewBox="0 0 16 16">
+                  <path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z"/>
+                </svg>
+              </div>
+              <h5 class="feature-title">Şimşek Hızında Döküm</h5>
+            </div>
+            <p class="feature-description">Yüksek hızlı yapay zeka motorumuzla saatlerce sesi dakikalar içinde işleyin.</p>
+          </div>
+          
+          <div class="feature-container">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-translate" viewBox="0 0 16 16">
+                  <path d="M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286zm1.634-.736L5.5 3.956h-.049l-.679 2.022H6.18z"/>
+                  <path d="M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zm7.138 9.995c.193.301.402.583.63.846-.748.575-1.673 1.001-2.768 1.292.178.217.451.635.555.867 1.125-.359 2.08-.844 2.886-1.494.777.665 1.739 1.165 2.93 1.472.133-.254.414-.673.629-.89-1.125-.253-2.057-.694-2.82-1.284.681-.747 1.222-1.651 1.621-2.757H14V8h-3v1.047h.765c-.318.844-.74 1.546-1.272 2.13a6.066 6.066 0 0 1-.415-.492 1.988 1.988 0 0 1-.94.31z"/>
+                </svg>
+              </div>
+              <h5 class="feature-title">Çoklu Dil Desteği</h5>
+            </div>
+            <p class="feature-description">İçeriği birden çok dil ve lehçede doğru bir şekilde yazıya dökün.</p>
+          </div>
+          
+          <div class="feature-container">
+            <div class="feature-header">
+              <div class="feature-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-gear" viewBox="0 0 16 16">
+                  <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492zM5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0z"/>
+                  <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52l-.094-.319zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115l.094-.319z"/>
+                </svg>
+              </div>
+              <h5 class="feature-title">Akıllı Bağlam İşleme</h5>
+            </div>
+            <p class="feature-description">Özelleştirilmiş içeriklerin anlaşılmasını iyileştirmek için yapay zekayı özel istemlerle yönlendirin.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Audio Loader HTML -->
+<div class="loader-container" id="audioLoaderContainer">
+  <ul class="wave-menu">
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+    <li></li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Add VANTA.js scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js"></script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const audioInput = document.getElementById('audioInput');
+    const fileName = document.getElementById('fileName');
+    const dropzone = document.getElementById('dropzone');
+    const progress = document.getElementById('uploadProgress');
+    const progressBar = progress.querySelector('.progress-bar');
+    const audioLoaderContainer = document.getElementById('audioLoaderContainer'); // Get loader
+    const vantaContainer = document.getElementById('vanta-bg-container');
+    const promptSelect = document.getElementById('promptInput');
+    const promptImageObject = document.getElementById('promptImageObject');
+    const promptPageHeader = document.getElementById('promptPageHeader');
+    const promptPageSubheader = document.getElementById('promptPageSubheader');
+
+    const defaultContent = {
+        imageUrl: "{{ url_for('static', filename='img/illustrations/undraw_book-writer_ri5u.svg') }}",
+        header: "Sesi Yapay Zeka Hassasiyetiyle Metne Dönüştürün",
+        subheader: "Gelişmiş yapay zeka destekli döküm hizmetimizle kayıtlarınızı anında doğru metne dönüştürün."
+    };
+
+    const promptContentMap = {
+        'meeting_summary': {
+            imageUrl: "{{ url_for('static', filename='img/meeting-animate-2.svg') }}",
+            header: "Verimli Toplantı Özetleri",
+            subheader: "Toplantılarınızdan önemli bilgileri ve eylem maddelerini zahmetsizce alın."
+        },
+        'education_summary': {
+            imageUrl: "{{ url_for('static', filename='img/teaching-animate.svg') }}",
+            header: "Eğitim İçeriği Basitleştirildi",
+            subheader: "Etkili öğrenme için dersleri ve çalışma materyallerini kısa özetler halinde yoğunlaştırın."
+        },
+        'interview_summary': {
+            imageUrl: "{{ url_for('static', filename='img/interview-animate.svg') }}",
+            header: "Detaylı Mülakat Analizi",
+            subheader: "Mülakat kayıtlarınızdan önemli bilgileri ve aday görüşlerini çıkarın."
+        },
+        'comprehensive_analysis': {
+            imageUrl: "{{ url_for('static', filename='img/podcast-audience-animate.svg') }}",
+            header: "Kapsamlı Ses Analizi",
+            subheader: "Kapsamlı ve ayrıntılı bir anlayış için ses içeriğinize derinlemesine dalın."
+        }
+    };
+    
+    // Initialize VANTA FOG background
+    let vantaEffect = null;
+    function initVanta() {
+      if (vantaEffect) {
+        vantaEffect.destroy();
+      }
+      
+      if (!vantaContainer || typeof VANTA === 'undefined' || typeof VANTA.FOG === 'undefined') {
+        console.warn("Vanta container or VANTA.FOG not found. Skipping initialization.");
+        return;
+      }
+
+      const isDarkMode = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+      
+      const vantaOptions = {
+        el: "#vanta-bg-container",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        highlightColor: isDarkMode ? 0x6366f1 : 0xa5b4fc, // Dark: Indigo, Light: Soft Indigo
+        midtoneColor:   isDarkMode ? 0x4338ca : 0xc7d2fe, // Dark: Deeper Indigo, Light: Pale Lavender
+        lowlightColor:  isDarkMode ? 0x312e81 : 0xe0e7ff, // Dark: Darkest Indigo, Light: Very Pale Blue/Lavender
+        baseColor:      isDarkMode ? 0x1e1b4b : 0xf8f9fe, // Dark: Very Dark Indigo/Blue, Light: Almost White (cool tint)
+        blurFactor: 0.40, 
+        speed: 2.6,      
+        zoom: 0.95,       
+        backgroundAlpha: 1
+      };
+      
+      try {
+        vantaEffect = VANTA.FOG(vantaOptions);
+        console.log("Vanta FOG Initialized with theme:", isDarkMode ? 'dark' : 'light');
+      } catch (e) {
+        console.error("Vanta FOG initialization failed:", e);
+        if (vantaContainer) vantaContainer.style.backgroundColor = vantaOptions.baseColor; // Fallback
+      }
+    }
+    
+    initVanta(); // Initialize on load
+    
+    // Re-initialize Vanta on theme change
+    const themeObserver = new MutationObserver(mutations => {
+      mutations.forEach(mutation => {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'data-bs-theme') {
+          console.log("Theme changed, re-initializing Vanta FOG.");
+          initVanta();
+        }
+      });
+    });
+    
+    if (vantaContainer) {
+      themeObserver.observe(document.documentElement, { attributes: true });
+    }
+    
+    // File input change event
+    audioInput.addEventListener('change', function() {
+      if(this.files && this.files[0]) {
+        fileName.textContent = this.files[0].name;
+        fileName.style.display = 'block';
+        dropzone.classList.add('border-primary');
+      }
+    });
+    
+    // Drag and drop events
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }, false);
+    });
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, function() {
+        dropzone.classList.add('border-primary');
+      }, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, function() {
+        dropzone.classList.remove('border-primary');
+      }, false);
+    });
+    
+    dropzone.addEventListener('drop', function(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      
+      if(files && files[0]) {
+        audioInput.files = files;
+        fileName.textContent = files[0].name;
+        fileName.style.display = 'block';
+      }
+    }, false);
+    
+    // Form submit event - simulate progress
+    document.getElementById('uploadForm').addEventListener('submit', function() {
+      if(audioInput.files && audioInput.files[0]) {
+        if (audioLoaderContainer) {
+          audioLoaderContainer.style.display = 'flex'; // Show loader
+        }
+        progress.style.display = 'flex';
+        let width = 0;
+        const interval = setInterval(function() {
+          if(width >= 90) { // Simulate near completion
+            clearInterval(interval);
+            // On actual submission, page would reload or navigate.
+            // If AJAX, hide loader here: audioLoaderContainer.style.display = 'none';
+          } else {
+            width += 5;
+            progressBar.style.width = width + '%';
+          }
+        }, 300);
+      }
+    });
+
+    // Handle prompt change for dynamic image and text
+    if (promptSelect && promptImageObject && promptPageHeader && promptPageSubheader) {
+      function updateContent(selectedValue, isInitialLoad = false) {
+        const content = promptContentMap[selectedValue] || defaultContent;
+        
+        // Hide current content
+        promptImageObject.classList.remove('visible', 'fade-in-image');
+        promptPageHeader.classList.remove('visible', 'fade-in-image'); // Assuming same animation class
+        promptPageSubheader.classList.remove('visible', 'fade-in-image');
+
+        setTimeout(() => { // Allow opacity transition to start
+          promptImageObject.setAttribute('data', content.imageUrl);
+          promptPageHeader.textContent = content.header;
+          promptPageSubheader.textContent = content.subheader;
+
+          const animateElements = () => {
+            [promptImageObject, promptPageHeader, promptPageSubheader].forEach(el => {
+              el.classList.remove('fade-in-image'); // remove if it was there from previous load
+              void el.offsetWidth; // Trigger reflow to restart animation
+              el.classList.add('fade-in-image');
+              el.classList.add('visible');
+            });
+          };
+
+          if (promptImageObject.getAttribute('data') === content.imageUrl && !isInitialLoad) {
+            // If data attribute is already set (e.g. quick switch back)
+            animateElements();
+          } else {
+            // For new SVGs or initial load, wait for onload if it's an object
+             if (promptImageObject.tagName.toLowerCase() === 'object') {
+                promptImageObject.onload = animateElements;
+             } else { // If it's an img tag (fallback or default)
+                animateElements();
+             }
+          }
+        }, isInitialLoad ? 0 : 100); // No delay for initial load, slight delay for changes
+      }
+
+      promptSelect.addEventListener('change', function() {
+        updateContent(this.value);
+      });
+      
+      // Initial content load
+      updateContent(promptSelect.value || Object.keys(promptContentMap)[0] || 'default', true); // Use selected, first option, or default
+    }
+
+  });
+</script>
+{% endblock %}

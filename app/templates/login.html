@@ -1,0 +1,120 @@
+<!-- templates/login.html -->
+{% extends 'base_auth.html' %}
+
+{% block extra_head %}
+  <!-- Page-specific CSS (optional) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="authentication-wrapper authentication-basic container-p-y">
+  <div class="authentication-inner py-6">
+    <div class="card">
+      <div class="card-body">
+        <!-- Logo -->
+        <div class="app-brand justify-content-center mb-6">
+          <a href="/" class="app-brand-link gap-2">
+            <span class="app-brand-logo demo">
+              <div id="lottie-logo" style="width: 48px; height: 48px;"></div>
+            </span>
+            <span class="app-brand-text demo text-heading fw-bold animated-gradient-text">SmartNotAI</span>
+          </a>
+        </div>
+        <!-- /Logo -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+
+
+        <h4 class="mb-1">SmartNotAI'a Hoş Geldiniz! 👋</h4>
+        <p class="mb-6">Lütfen hesabınıza giriş yapın ve maceraya başlayın</p>
+
+        <!-- Use the WTForm fields -->
+        <form id="formAuthentication" class="mb-4" method="POST">
+          {{ form.hidden_tag() }}
+        
+          <div class="mb-6 form-control-validation">
+            <!-- We set the label ourselves: -->
+            <label for="{{ form.email.id }}" class="form-label">E-posta</label>
+            
+            <!-- Manually render the input tag: -->
+            <input
+              type="text"
+              class="form-control"
+              id="{{ form.email.id }}"
+              name="{{ form.email.name }}"
+              placeholder="E-postanızı veya kullanıcı adınızı girin"
+              autofocus
+            />
+            
+            <!-- Show errors from WTForms validation: -->
+            {% for error in form.email.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+        
+          <div class="mb-6 form-password-toggle form-control-validation">
+            <label class="form-label" for="{{ form.password.id }}">Şifre</label>
+            <div class="input-group input-group-merge">
+              <input
+                type="password"
+                id="{{ form.password.id }}"
+                class="form-control"
+                name="{{ form.password.name }}"
+                placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                aria-describedby="password"
+              />
+              <span class="input-group-text cursor-pointer">
+                <i class="icon-base ti tabler-eye-off"></i>
+              </span>
+            </div>
+            {% for error in form.password.errors %}
+            <div class="fv-plugins-message-container fv-plugins-message-container--enabled invalid-feedback">{{ error }}</div>
+            {% endfor %}
+          </div>
+        
+          <!-- <div class="my-8">
+            <div class="d-flex justify-content-between">
+              <div class="form-check mb-0 ms-2">
+                <input class="form-check-input" type="checkbox" id="remember-me" />
+                <label class="form-check-label" for="remember-me"> Beni Hatırla </label>
+              </div>
+              <a href="auth-forgot-password-basic.html">
+                <p class="mb-0">Şifreni mi unuttun?</p>
+              </a>
+            </div>
+          </div> -->
+        
+          <div class="mb-6">
+            <!-- If you have a WTForms submit field, you can do it manually or just a normal <button>. -->
+            <button class="btn btn-primary d-grid w-100" type="submit">Giriş Yap</button>
+          </div>
+        </form>
+        
+
+        <p class="text-center">
+          <span>Platformumuzda yeni misiniz?</span>
+          <a href="{{ url_for('main.register') }}">
+            <span>Hesap Oluşturun</span>
+          </a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <!-- Page-specific JS (optional) -->
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+{% endblock %}
